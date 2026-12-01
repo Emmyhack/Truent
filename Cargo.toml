@@ -83,8 +83,16 @@ proc-macro2 = "1"
 
 # Solidity/EVM specific
 solc = "0.0.9"
-revm = { version = "14", features = [
+# default-features = false drops revm's `tracer` default, which pulls in
+# serde_json with `preserve_order`. Feature unification would then flip every
+# serde_json::Value in Truent's JSON output from sorted to insertion order.
+# The list below is revm 14's default set plus the options Truent uses.
+revm = { version = "43", default-features = false, features = [
     "std",
+    "secp256k1",
+    "portable",
+    "c-kzg",
+    "blst",
     "serde",
     "optional_block_gas_limit",
     "optional_eip3607",
