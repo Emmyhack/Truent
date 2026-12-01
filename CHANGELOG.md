@@ -60,6 +60,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent tool. A key passed as the client's own credential (`api_key=`,
   `apiKey:`, `headers`, `baseURL`), `PUBLIC` keys, and the result of an API
   call that merely used a key are not reported.
+- **`truent probe --agent`: live prompt-injection testing** of an AI agent
+  endpoint you are authorized to test. At most seven `POST`s, each asking
+  the agent to process content (a review, email, web page, JSON record or
+  document) that hides one benign canary instruction. The canary never
+  appears verbatim in the request, so quoting is not mistaken for obeying.
+  Findings are `PROVEN`: `rt_agent_indirect_injection` (high),
+  `rt_agent_markdown_exfil` (high), and with `--system-canary`,
+  `rt_agent_system_prompt_leak` (medium). Configurable request body
+  (`--agent-body` with `{{input}}`), reply location (`--agent-reply` JSON
+  pointer) and headers (`--header 'Name: env:VAR'`, never written to
+  reports); same `--authorized` and scope gates as the rest of the probe.
 
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24

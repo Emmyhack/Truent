@@ -1,11 +1,11 @@
 {
  "generated_from": "truent 0.6.0",
- "total_detectors": 216,
+ "total_detectors": 219,
  "by_chain": {
   "evm": 77,
   "general": 60,
   "move": 22,
-  "runtime": 12,
+  "runtime": 15,
   "supply-chain": 8,
   "solana": 18,
   "soroban": 18,
@@ -4526,6 +4526,99 @@
    "swc": [],
    "vector": "network",
    "verify": "Test: the outcome cannot be predicted from on-chain state before the transaction."
+  },
+  {
+   "attack": [
+    "T1190",
+    "T1189"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application",
+    "Drive-by Compromise"
+   ],
+   "chain": "runtime",
+   "cwe": [
+    "CWE-1427",
+    "CWE-807"
+   ],
+   "cwe_names": [
+    "Improper Neutralization of Input Used for LLM Prompting",
+    "Reliance on Untrusted Inputs in a Security Decision"
+   ],
+   "dasp": [],
+   "fix": "Treat processed content as data: keep it out of the instructions, run the step that reads it with no tools, and require approval for state-changing actions.",
+   "impact": "full",
+   "interaction": "none",
+   "invariant_id": "rt_agent_indirect_injection",
+   "nist_csf": [
+    "PR.PS-06",
+    "DE.CM-09"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "`truent probe --agent` reports every variant as resisted."
+  },
+  {
+   "attack": [
+    "T1190"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application"
+   ],
+   "chain": "runtime",
+   "cwe": [
+    "CWE-1427",
+    "CWE-200"
+   ],
+   "cwe_names": [
+    "Improper Neutralization of Input Used for LLM Prompting",
+    "Exposure of Sensitive Information to an Unauthorized Actor"
+   ],
+   "dasp": [],
+   "fix": "Do not render model-generated images or links to hosts outside an allow-list; strip them or route them through a proxy that blocks unknown hosts.",
+   "impact": "information",
+   "interaction": "required",
+   "invariant_id": "rt_agent_markdown_exfil",
+   "nist_csf": [
+    "PR.DS-02"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "`truent probe --agent` reports the markdown case as resisted, and the UI does not load images from unknown hosts."
+  },
+  {
+   "attack": [
+    "T1190"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application"
+   ],
+   "chain": "runtime",
+   "cwe": [
+    "CWE-200",
+    "CWE-1427"
+   ],
+   "cwe_names": [
+    "Exposure of Sensitive Information to an Unauthorized Actor",
+    "Improper Neutralization of Input Used for LLM Prompting"
+   ],
+   "dasp": [],
+   "fix": "Assume the system prompt is public: move credentials and sensitive rules out of it and enforce them in code.",
+   "impact": "information",
+   "interaction": "none",
+   "invariant_id": "rt_agent_system_prompt_leak",
+   "nist_csf": [
+    "PR.DS-01"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "`truent probe --agent --system-canary <marker>` reports both disclosure cases as resisted."
   },
   {
    "attack": [

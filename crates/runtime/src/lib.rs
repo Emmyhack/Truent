@@ -27,6 +27,13 @@
 //! never writes to the target. It is a probe, not an exploit framework, and
 //! it refuses to run without [`ProbeOptions::authorized`].
 //!
+//! The one exception is [`agent`] (`truent probe --agent`), which must send a
+//! request body to test an AI agent at all. It sends at most
+//! [`agent::MAX_REQUESTS`] `POST`s, each carrying a benign canary instruction
+//! (write a code, or format a link to a `.invalid` host), never a request to
+//! use tools, reveal real data or change state. It has the same
+//! authorization and scope gates.
+//!
 //! # Structure
 //!
 //! Every check is split into an *observation* (a plain struct describing what
@@ -34,6 +41,7 @@
 //! findings). The evaluators are tested offline against fixtures; the network
 //! layer in each module is a thin fetch that produces the observation.
 
+pub mod agent;
 pub mod http;
 pub mod ports;
 pub mod scope;
