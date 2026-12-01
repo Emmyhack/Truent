@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { AppShell } from '@/components/layout/AppShell'
-import { Mail, BookOpen, Github, ArrowUpRight } from 'lucide-react'
+import { Mail, BookOpen, ArrowUpRight } from 'lucide-react'
+import { GithubIcon } from '@/components/ui/GithubIcon'
 import { Button } from '@/components/ui/Button'
 
 const FAQS = [
@@ -24,7 +25,7 @@ export default function SupportPage() {
           {[
             { icon: <BookOpen size={20} className="text-acc-text" />, title: 'Documentation', desc: 'Browse guides and the CLI reference', href: '/docs' },
             { icon: <Mail size={20} className="text-acc-text" />, title: 'Email Support', desc: 'support@truent.dev · 24h response', href: 'mailto:support@truent.dev' },
-            { icon: <Github size={20} className="text-acc-text" />, title: 'GitHub Issues', desc: 'Report bugs or request features', href: 'https://github.com/Emmyhack/Truent/issues' },
+            { icon: <GithubIcon size={20} className="text-acc-text" />, title: 'GitHub Issues', desc: 'Report bugs or request features', href: 'https://github.com/Emmyhack/Truent/issues' },
           ].map((card, i) => (
             <Link key={i} href={card.href}
               target={card.href.startsWith('http') ? '_blank' : undefined}

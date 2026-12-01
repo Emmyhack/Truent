@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const https = require("https");
 const { spawnSync } = require("child_process");
-const HttpsProxyAgent = require("https-proxy-agent");
+const { proxyAgent } = require("./proxy");
 
 /**
  * Verify SHA256 checksum of downloaded binary archive.
@@ -61,11 +61,8 @@ async function verifyChecksum(archivePath, platformInfo) {
  * @returns {Promise<string>} File content
  */
 async function downloadSha256Sums(url) {
+  const agent = await proxyAgent();
   return new Promise((resolve, reject) => {
-    const agent = process.env.HTTPS_PROXY || process.env.HTTP_PROXY
-      ? new HttpsProxyAgent(process.env.HTTPS_PROXY || process.env.HTTP_PROXY)
-      : undefined;
-
     https.get(url, { agent }, (response) => {
       // Handle redirects
       if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {

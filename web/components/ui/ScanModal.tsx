@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { X, Github, FolderOpen, Upload, ArrowRight, CheckCircle, AlertCircle, Loader } from 'lucide-react'
+import { X, FolderOpen, Upload, ArrowRight, CheckCircle, AlertCircle, Loader } from 'lucide-react'
 import { Button } from './Button'
+import { GithubIcon } from './GithubIcon'
 import { useEscapeKey } from '@/components/hooks/useEscapeKey'
 import { ENGINE, languageForExtension, staticDetectorCount } from '@/lib/engine'
 
@@ -144,7 +145,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                       : 'bg-panel border-hair hover:border-brand'
                   }`}
                 >
-                  <Github className="w-5 h-5 mx-auto mb-2 text-text" />
+                  <GithubIcon className="w-5 h-5 mx-auto mb-2 text-text" />
                   <p className="text-sm font-semibold text-text">GitHub Repository</p>
                 </button>
                 <button

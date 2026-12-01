@@ -5,20 +5,39 @@
 //! makes [`truent_dynamic_core::ReentrancyInvariant`] fire on actual
 //! compiled contracts, not just the synthetic-trace mock proof in
 //! `truent-dynamic-core`.
-//!
-//! UNVERIFIED OFFLINE: this crate is written where `revm` can't be fetched,
-//! so the exact `revm = 14` API used here (the inspector wiring via
-//! `with_external_context`/`inspector_handle_register`, `CallInputs`/
-//! `Interpreter` field names) is validated by CI, not locally.
 
 use crate::reentrancy_inspector::ReentrancyInspector;
 use crate::types::CompiledContract;
-use revm::db::InMemoryDB;
-use revm::primitives::{
-    AccountInfo, Address, Bytecode, Bytes, ExecutionResult, Output, TransactTo, U256,
-};
-use revm::{inspector_handle_register, Evm};
+use revm::context::result::{ExecutionResult, Output};
+use revm::context::{BlockEnv, CfgEnv, Context, Journal, TxEnv};
+use revm::database::InMemoryDB;
+use revm::primitives::{Address, Bytes, TxKind, U256};
+use revm::state::{AccountInfo, Bytecode};
+use revm::{DatabaseRef, ExecuteCommitEvm, InspectCommitEvm, MainBuilder, MainContext};
 use truent_dynamic_core::{CallOutcome, EncodedCall, ExecutionBackend, TraceEvent};
+
+type EvmCtx = Context<BlockEnv, TxEnv, CfgEnv, InMemoryDB, Journal<InMemoryDB>, ()>;
+
+/// A mainnet EVM context over `db`.
+///
+/// Nonce checking is off: the fuzzer sends calls from arbitrary actors
+/// without tracking their nonces, which is how revm 14 behaved when a
+/// transaction carried no nonce. The account nonce still increments on every
+/// transaction, so CREATE addresses are derived exactly as on a real chain.
+fn context(db: InMemoryDB) -> EvmCtx {
+    Context::mainnet()
+        .modify_cfg_chained(|cfg| cfg.disable_nonce_check = true)
+        .with_db(db)
+}
+
+fn tx(caller: Address, kind: TxKind, data: Vec<u8>, value: U256) -> TxEnv {
+    TxEnv::builder()
+        .caller(caller)
+        .kind(kind)
+        .data(Bytes::from(data))
+        .value(value)
+        .build_fill()
+}
 
 /// A deployed contract instance plus the in-memory state it lives in.
 /// `snapshot`/`revert_to` clone the whole DB rather than diffing it — state
@@ -48,18 +67,9 @@ impl RevmBackend {
             },
         );
 
-        let mut evm = Evm::builder()
-            .with_db(db)
-            .modify_tx_env(|tx| {
-                tx.caller = deployer_addr;
-                tx.transact_to = TransactTo::Create;
-                tx.data = Bytes::from(init_code);
-                tx.value = U256::ZERO;
-            })
-            .build();
-
+        let mut evm = context(db).build_mainnet();
         let result = evm
-            .transact_commit()
+            .transact_commit(tx(deployer_addr, TxKind::Create, init_code, U256::ZERO))
             .map_err(|e| anyhow::anyhow!("deployment transaction failed: {e:?}"))?;
 
         let contract_address = match result {
@@ -82,7 +92,7 @@ impl RevmBackend {
         // calls with a nonzero value don't spuriously revert on
         // insufficient balance — that's not the class of bug this engine
         // is trying to find.
-        let db = evm.context.evm.db.clone();
+        let db = std::mem::take(&mut evm.ctx.journaled_state.database);
 
         Ok(Self {
             db,
@@ -132,10 +142,7 @@ impl RevmBackend {
     /// — was unstageable as a result.
     pub fn credit(&mut self, address: [u8; 20], balance: U256) {
         let addr = Address::from(address);
-        let mut info = revm::DatabaseRef::basic_ref(&self.db, addr)
-            .ok()
-            .flatten()
-            .unwrap_or_default();
+        let mut info = self.db.basic_ref(addr).ok().flatten().unwrap_or_default();
         info.balance = balance;
         self.db.insert_account_info(addr, info);
     }
@@ -162,7 +169,9 @@ impl RevmBackend {
         // halted with CreateCollision. That made every multi-contract scenario
         // — victim plus attacker, which is exactly the reentrancy setup —
         // impossible to stage.
-        let existing_nonce = revm::DatabaseRef::basic_ref(&self.db, deployer_addr)
+        let existing_nonce = self
+            .db
+            .basic_ref(deployer_addr)
             .ok()
             .flatten()
             .map(|acc| acc.nonce)
@@ -177,20 +186,11 @@ impl RevmBackend {
         );
 
         let db = std::mem::take(&mut self.db);
-        let mut evm = Evm::builder()
-            .with_db(db)
-            .modify_tx_env(|tx| {
-                tx.caller = deployer_addr;
-                tx.transact_to = TransactTo::Create;
-                tx.data = Bytes::from(init_code);
-                tx.value = U256::ZERO;
-            })
-            .build();
-
+        let mut evm = context(db).build_mainnet();
         let result = evm
-            .transact_commit()
+            .transact_commit(tx(deployer_addr, TxKind::Create, init_code, U256::ZERO))
             .map_err(|e| anyhow::anyhow!("secondary deployment failed: {e:?}"));
-        self.db = evm.context.evm.db.clone();
+        self.db = std::mem::take(&mut evm.ctx.journaled_state.database);
 
         match result? {
             ExecutionResult::Success {
@@ -220,23 +220,16 @@ impl RevmBackend {
         value: u128,
     ) -> CallOutcome {
         let db = std::mem::take(&mut self.db);
-        // Run with the reentrancy inspector as the external context so this
-        // call's full call/storage structure is recorded. `transact_commit`
-        // requires the inspector handler to be registered, which
-        // `inspector_handle_register` does.
-        let mut evm = Evm::builder()
-            .with_db(db)
-            .with_external_context(ReentrancyInspector::default())
-            .append_handler_register(inspector_handle_register)
-            .modify_tx_env(|tx| {
-                tx.caller = Address::from(caller);
-                tx.transact_to = TransactTo::Call(Address::from(target));
-                tx.data = Bytes::from(calldata);
-                tx.value = U256::from(value);
-            })
-            .build();
-
-        let outcome = match evm.transact_commit() {
+        // Run under the reentrancy inspector so this call's full
+        // call/storage structure is recorded. `inspect_tx_commit` (rather
+        // than `transact_commit`) is what routes execution through it.
+        let mut evm = context(db).build_mainnet_with_inspector(ReentrancyInspector::default());
+        let outcome = match evm.inspect_tx_commit(tx(
+            Address::from(caller),
+            TxKind::Call(Address::from(target)),
+            calldata,
+            U256::from(value),
+        )) {
             Ok(ExecutionResult::Success {
                 output: Output::Call(data),
                 ..
@@ -256,8 +249,8 @@ impl RevmBackend {
             },
         };
 
-        self.last_trace = evm.context.external.take_events();
-        self.db = evm.context.evm.db.clone();
+        self.last_trace = evm.inspector.take_events();
+        self.db = std::mem::take(&mut evm.ctx.journaled_state.database);
         outcome
     }
 }
