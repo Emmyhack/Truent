@@ -124,6 +124,18 @@ expression: rows(all)
     "HIGH"
   ],
   [
+    "bad/agent_tools.ts",
+    "gen_agent_tool_unvalidated_input",
+    11,
+    "HIGH"
+  ],
+  [
+    "bad/agent_tools.ts",
+    "gen_agent_tool_unvalidated_input",
+    22,
+    "HIGH"
+  ],
+  [
     "bad/api.js",
     "gen_web_jwt_unverified",
     6,
@@ -337,6 +349,36 @@ expression: rows(all)
     "bad/leaked_aws_key.py",
     "gen_hardcoded_secret",
     7,
+    "HIGH"
+  ],
+  [
+    "bad/mcp_tools.py",
+    "gen_agent_tool_unvalidated_input",
+    16,
+    "HIGH"
+  ],
+  [
+    "bad/mcp_tools.py",
+    "gen_agent_tool_unvalidated_input",
+    23,
+    "HIGH"
+  ],
+  [
+    "bad/mcp_tools.py",
+    "gen_agent_tool_unvalidated_input",
+    28,
+    "HIGH"
+  ],
+  [
+    "bad/mcp_tools.py",
+    "gen_agent_tool_unvalidated_input",
+    34,
+    "HIGH"
+  ],
+  [
+    "bad/mcp_tools.py",
+    "gen_command_injection",
+    28,
     "HIGH"
   ],
   [

@@ -902,6 +902,15 @@ static EXPOSURE: &[Exposure] = &[
         verify: "Test: the committed settings make the agent ask before running a command outside the allow-list.",
     },
     Exposure {
+        invariant_id: "gen_agent_tool_unvalidated_input",
+        vector: Vector::Network,
+        prereq: Prereq::None,
+        interaction: Interaction::Required,
+        impact: Impact::Full,
+        fix: "Treat every tool argument as untrusted input: check it against an allow-list or pattern, confine paths to a base directory after resolving them, bind SQL parameters, fix the host of outbound URLs, and never pass it to a shell or eval.",
+        verify: "Test: calling each tool with `../../etc/passwd`, `' OR 1=1 --`, `; id` and `http://169.254.169.254/` is rejected.",
+    },
+    Exposure {
         invariant_id: "gen_ci_pwn_request",
         vector: Vector::Network,
         prereq: Prereq::None,

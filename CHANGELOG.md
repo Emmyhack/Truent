@@ -38,6 +38,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A user's own message reaching a chat model, fetched content summarised by
   a tool-less call, and values mapped through a constant lookup table are
   not reported. New CWE mapping: CWE-1427.
+- **Agent tool handlers that trust their arguments**
+  (`gen_agent_tool_unvalidated_input`, high). Tool handlers in Python
+  (`@tool`, `@function_tool`, `@mcp.tool()`) and JavaScript/TypeScript
+  (`tool({ execute })`, `server.tool(…)`, `server.registerTool(…)`) are
+  traced from their parameters to SQL, shell, `eval`, filesystem paths and
+  outbound URLs. An allow-list, path-containment or regex guard clears the
+  argument; bound SQL parameters and fixed-host URLs are not reported.
 
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24
