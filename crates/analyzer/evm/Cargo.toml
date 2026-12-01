@@ -25,7 +25,6 @@ truent-ir.workspace = true
 truent-utils.workspace = true
 regex.workspace = true
 lazy_static.workspace = true
-solc.workspace = true
 petgraph.workspace = true
 rayon.workspace = true
 tempfile = "3"
