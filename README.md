@@ -6,13 +6,66 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Emmyhack/Truent/actions/workflows/ci.yml/badge.svg)](https://github.com/Emmyhack/Truent/actions)
 
-**Multi-chain smart contract security analyzer for EVM, Solana, Move, and Soroban.**
+**Security analyzer for smart contracts, application code and AI agents.**
 
 Truent checks your smart contracts and programs for vulnerabilities before
-deployment. Define what should always be true — invariants — and Truent
-verifies your code cannot violate them.
+deployment across EVM, Solana, Move and Soroban. Define what should always be
+true (invariants) and Truent verifies your code cannot violate them. The same
+engine reads the rest of the repository: application code, CI, containers,
+dependencies, and the configuration and code of the AI agents you ship.
 
-One tool. Four chains. One DSL.
+One tool. Four chains. One DSL. Agent-aware.
+
+---
+
+## AI agent security
+
+An agent with tools is only as safe as the text it reads, the arguments it is
+trusted with, and the actions it can take without asking. Truent finds those
+gaps in code and configuration before an agent ships, with the same rules as
+every other detector: a finding needs a real flow from a named source to a
+named sink, and correct code must produce zero findings.
+
+| Area | Detector | Catches |
+|---|---|---|
+| MCP and agent config | `gen_mcp_unpinned_server` | MCP servers launched by `npx`/`uvx`/`docker run` without an exact version or digest |
+| | `gen_mcp_broad_filesystem` | Filesystem servers or mounts rooted at `/`, a home directory or a drive |
+| | `gen_mcp_insecure_transport` | Remote MCP servers over plain `http://` |
+| | `gen_agent_permissions_bypassed` | Committed `bypassPermissions`, unrestricted `Bash`, `enableAllProjectMcpServers`, Codex `danger-full-access` |
+| | `gen_ci_unrestricted_agent` | A coding agent with permission checks off, run on issue, comment or fork-PR events |
+| Prompt injection | `gen_prompt_injection_system_prompt` | Request data or fetched content placed in the system/developer instructions |
+| | `gen_indirect_prompt_injection` | A fetched page, HTTP response or email reaching a model that has tools |
+| Tool guardrails | `gen_agent_tool_unvalidated_input` | Tool arguments reaching SQL, a shell, `eval`, a file path or a model-chosen URL without a check |
+| | `gen_agent_tool_unapproved_action` | Tools that move money, send email, delete data or deploy with no approval step (OWASP LLM06) |
+| | `gen_agent_command_execution` | Model output executed as a shell command or code |
+| Data protection | `gen_llm_secret_exposure` | Credentials or the whole environment sent to a model or returned by a tool |
+
+It reads `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`,
+`claude_desktop_config.json`, `.claude/settings*.json`, `.codex/config.toml`
+and GitHub workflows, and traces Python and JavaScript/TypeScript built on
+OpenAI, Anthropic, LangChain/LangGraph, the Vercel AI SDK, the MCP SDKs, the
+OpenAI Agents SDK, CrewAI and LiteLLM.
+
+```bash
+truent scan . --chain general
+```
+
+```
+✗ Gen Mcp Broad Filesystem [LEAD]  gen_mcp_broad_filesystem
+Location  ./.mcp.json:13
+CWE  CWE-250 · Execution with Unnecessary Privileges
+
+MCP server is given filesystem access at `/Users/dev`. A single
+prompt-injected instruction can then read SSH keys, cloud credentials and
+browser data, or overwrite them. Scope it to the project folder it needs
+
+→ Scope filesystem MCP servers and container mounts to the project folder
+  the agent needs, never `/`, a home directory or a drive root.
+```
+
+What it is not: a runtime firewall. These are static findings (`LEAD`) about
+code and configuration; they do not watch a running agent or block a live
+tool call.
 
 ---
 
@@ -25,16 +78,24 @@ the report generator renders a report and confirms the taxonomy survived. It
 exits non-zero if any component is unhealthy, so it works as a CI install gate.
 
 ```
-✓  truent-core        9 compiled invariants, taxonomy lookup OK
-✓  EVM analyzer       1 finding(s) on the built-in self-test
-✓  Solana analyzer    2 finding(s) on the built-in self-test
-✓  Move analyzer      2 finding(s) on the built-in self-test
-✓  Soroban analyzer   6 finding(s) on the built-in self-test
-✓  DSL parser         parsed and named a test invariant
-✓  Invariant library  28 built-in invariants loaded
-✓  Detector taxonomy  134 detectors mapped to CWE/SWC/OWASP/DASP/ATT&CK/NIST
-✓  Report generator   rendered a report with taxonomy attached
-✓  Skill runtime      ready — no sources registered
+✓  truent-core             12 compiled invariants, taxonomy lookup OK
+✓  EVM analyzer            1 finding(s) on the built-in self-test
+✓  Solana analyzer         2 finding(s) on the built-in self-test
+✓  Move analyzer           1 finding(s) on the built-in self-test
+✓  Soroban analyzer        6 finding(s) on the built-in self-test
+✓  General analyzer        1 finding(s) on the built-in self-test
+✓  Dependency analysis     parsed a lockfile and matched a known-vulnerable pin
+✓  Runtime probe           header and TLS evaluators produce findings from fixtures (no network used)
+✓  Exposure & remediation  216 detectors have an attack profile, fix and verify step; 12 attack chains known
+✓  Symbolic execution      halmos/hevm/mythril parsers turn counterexamples into proven findings
+✓  Release checklist       33 sections, 408 items, 25 repository signals
+✓  Security pathways       21 pathways mapped to native detectors, hosted skills and assessment controls
+✓  DSL parser              parsed and named a test invariant
+✓  Invariant library       28 built-in invariants loaded
+✓  Detector taxonomy       216 detectors mapped to CWE/SWC/OWASP/DASP
+✓  Report generator        rendered a report with taxonomy attached
+✓  Skill runtime           ready
+✓ All 17 components healthy. Truent is ready.
 ```
 
 ---
@@ -142,6 +203,7 @@ identifiers:
 | GitHub Actions | `pull_request_target` + PR-head checkout (pwn request), event data interpolated into `run:` (script injection), secrets echoed to logs, unpinned third-party actions |
 | Containers | Root images, unpinned bases, `curl \| sh`, privileged pods, host namespaces, Docker-socket mounts |
 | Python · JS/TS · Go · shell | Command, code and SQL injection, XSS sinks, unsafe deserialization, disabled TLS verification, weak password hashing, insecure randomness for tokens |
+| AI agents | MCP and agent configuration, prompt injection, unvalidated tool arguments, unapproved actions and secrets sent to a model: see [AI agent security](#ai-agent-security) |
 
 ```bash
 truent scan . --chain general     # the repository analyzer alone
@@ -648,7 +710,9 @@ pub mystery: AccountInfo<'info>,
 | v0.3 | Multi-chain detectors and runtime fuzzing | ✅ Shipped |
 | v0.4 | Security pathways and repository-wide analysis | ✅ Shipped |
 | v0.5 | Symbolic execution and release hardening | ✅ Shipped |
-| v0.6 | General, supply-chain, runtime, and Soroban coverage | ✅ Current |
+| v0.6 | General, supply-chain, runtime, and Soroban coverage | ✅ Current release |
+| v0.7 | AI-agent security: MCP config, prompt injection, tool guardrails, secret exposure | 🚧 On `main`, unreleased |
+| v0.8 | `truent probe --agent`: live prompt-injection testing of an authorized agent endpoint | 📋 Planned |
 | v1.0 | Stable detector and report compatibility guarantees | 🎯 Goal |
 
 ---
