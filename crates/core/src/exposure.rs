@@ -902,6 +902,15 @@ static EXPOSURE: &[Exposure] = &[
         verify: "Test: the committed settings make the agent ask before running a command outside the allow-list.",
     },
     Exposure {
+        invariant_id: "gen_agent_tool_unapproved_action",
+        vector: Vector::Network,
+        prereq: Prereq::None,
+        interaction: Interaction::Required,
+        impact: Impact::Full,
+        fix: "Put a person in the loop for every tool that moves money, sends messages, deletes data or deploys: `interrupt()`, `needs_approval`/`needsApproval`, an MCP elicitation, or human-in-the-loop middleware. Where possible, have the tool produce a draft the user sends.",
+        verify: "Test: an injected instruction to call the tool pauses for approval and does nothing when it is declined.",
+    },
+    Exposure {
         invariant_id: "gen_agent_tool_unvalidated_input",
         vector: Vector::Network,
         prereq: Prereq::None,

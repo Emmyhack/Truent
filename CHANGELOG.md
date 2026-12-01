@@ -45,6 +45,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   traced from their parameters to SQL, shell, `eval`, filesystem paths and
   outbound URLs. An allow-list, path-containment or regex guard clears the
   argument; bound SQL parameters and fixed-host URLs are not reported.
+- **Agent tools that act without approval**
+  (`gen_agent_tool_unapproved_action`, medium; OWASP LLM06 Excessive
+  Agency). A tool handler that moves money (Stripe refunds, charges,
+  transfers; on-chain transactions), sends email or messages, deletes data
+  or cloud resources, or deploys (`git push`, `terraform apply`, `kubectl`)
+  is reported when no approval step is present: `interrupt()`,
+  `needs_approval`/`needsApproval`, a confirmation or MCP elicitation, or
+  graph-level `interrupt_before`/human-in-the-loop middleware.
 
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24

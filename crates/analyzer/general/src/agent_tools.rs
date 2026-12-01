@@ -89,6 +89,35 @@ lazy_static! {
     ).unwrap();
     static ref JS_HTTP: Regex = Regex::new(r"(^|[^\w.])fetch\s*\(|\baxios(\.(get|post|put|delete|request))?\s*\(|\bgot(\.(get|post))?\s*\(").unwrap();
 
+    static ref JS_TOOL_CALL: Regex =
+        Regex::new(r"(^|[^\w.])tool\s*\(|\.(tool|registerTool)\s*\(").unwrap();
+
+    // ---- Irreversible actions and approval ------------------------------
+    /// An approval step on this tool: in its handler or its definition.
+    static ref TOOL_APPROVAL: Regex = Regex::new(
+        r"(?i)\binterrupt\s*\(|needs_?approval|requires?_?approval|\bconfirm\w*\s*\(|\bapprov\w*\s*\(|\bask_?human\w*\s*\(|human_?approval|\belicit\w*\s*\(|(^|[^\w.])input\s*\(|\bprompt_?user\s*\("
+    ).unwrap();
+    /// Approval enforced for every tool, at the agent or graph level.
+    static ref FILE_APPROVAL: Regex = Regex::new(
+        r"\binterrupt_(before|after)\s*=|\binterruptBefore\b|\bHumanInTheLoopMiddleware\b|\bhumanInTheLoopMiddleware\b|\bHumanApprovalCallbackHandler\b|\bhuman_input\s*=\s*True\b"
+    ).unwrap();
+    static ref DEPLOY_CMD: &'static str =
+        r#"["'`][^"'`]*\b(git\s+push|terraform\s+(apply|destroy)|kubectl\s+(apply|delete)|helm\s+(install|upgrade|uninstall)|vercel\s+(deploy\s+)?--prod|fly\s+deploy)\b"#;
+    static ref SQL_DESTROY: &'static str =
+        r#"["'`][^"'`]*\b(DELETE\s+FROM|DROP\s+(TABLE|DATABASE|SCHEMA)|TRUNCATE\s+)"#;
+    static ref PY_ACTIONS: Vec<(Regex, &'static str)> = vec![
+        (Regex::new(r"\bstripe\.(Refund|PaymentIntent|Charge|Transfer|Payout|Subscription|Invoice)\.(create|cancel|delete|modify|pay)\s*\(|\.(refunds|payment_intents|transfers|payouts|charges)\.(create|cancel)\s*\(|\b(send_raw_transaction|send_transaction|sign_and_send\w*)\s*\(|\.transact\s*\(").unwrap(), "moves money"),
+        (Regex::new(r"\.(sendmail|send_message|send_email|send_raw_email|send_templated_email)\s*\(|\bresend\.Emails\.send\s*\(|\bsg\.send\s*\(|\.messages\.create\s*\(.*\bto\s*=|\.chat_postMessage\s*\(").unwrap(), "sends email or messages"),
+        (Regex::new(&format!(r"\b(shutil\.rmtree|os\.remove|os\.unlink|os\.rmdir)\s*\(|\.(delete_object|delete_objects|delete_bucket|terminate_instances|delete_db_instance|delete_table|delete_user|delete_repo)\s*\(|{}", *SQL_DESTROY)).unwrap(), "deletes data or resources"),
+        (Regex::new(*DEPLOY_CMD).unwrap(), "deploys code or changes infrastructure"),
+    ];
+    static ref JS_ACTIONS: Vec<(Regex, &'static str)> = vec![
+        (Regex::new(r"\bstripe\.(refunds|paymentIntents|charges|transfers|payouts|subscriptions)\.(create|cancel|del)\s*\(|\.sendTransaction\s*\(|\bsignAndSendTransaction\s*\(|\bwriteContract\s*\(").unwrap(), "moves money"),
+        (Regex::new(r"\.sendMail\s*\(|\bresend\.emails\.send\s*\(|\bsgMail\.send\s*\(|\bSendEmailCommand\b|\.messages\.create\s*\(\s*\{[^}]*\bto\s*:|\bchat\.postMessage\s*\(").unwrap(), "sends email or messages"),
+        (Regex::new(&format!(r"\bfs(\.promises)?\.(rm|rmdir|unlink)(Sync)?\s*\(|(^|[^\w.])(rm|unlink)\s*\(|\b(DeleteObjectCommand|DeleteObjectsCommand|DeleteBucketCommand|TerminateInstancesCommand|DeleteDBInstanceCommand)\b|\.deleteMany\s*\(|{}", *SQL_DESTROY)).unwrap(), "deletes data or resources"),
+        (Regex::new(*DEPLOY_CMD).unwrap(), "deploys code or changes infrastructure"),
+    ];
+
     static ref PY_SINKS: Vec<Sink> = vec![
         Sink { call: &PY_SQL, what: "a SQL query", first_only: true },
         Sink { call: &PY_CMD, what: "a shell command", first_only: true },
@@ -152,12 +181,15 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 return Vec::new();
             }
             let lines = code_lines_hash(source);
+            let file_approval = FILE_APPROVAL.is_match(source);
             python_tools(&lines)
                 .into_iter()
-                .flat_map(|(params, body)| {
-                    scan_body(
-                        &lines, params, body, &PY_GUARD, &PY_SAN, &PY_SINKS, file_path,
-                    )
+                .flat_map(|t| {
+                    let mut f = unapproved(&lines, &t, &PY_ACTIONS, file_approval, file_path);
+                    f.extend(scan_body(
+                        &lines, t.params, t.body, &PY_GUARD, &PY_SAN, &PY_SINKS, file_path,
+                    ));
+                    f
                 })
                 .collect()
         }
@@ -169,12 +201,15 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 return Vec::new();
             }
             let lines = code_lines_slash(source);
+            let file_approval = FILE_APPROVAL.is_match(source);
             js_tools(&lines)
                 .into_iter()
-                .flat_map(|(params, body)| {
-                    scan_body(
-                        &lines, params, body, &JS_GUARD, &JS_SAN, &JS_SINKS, file_path,
-                    )
+                .flat_map(|t| {
+                    let mut f = unapproved(&lines, &t, &JS_ACTIONS, file_approval, file_path);
+                    f.extend(scan_body(
+                        &lines, t.params, t.body, &JS_GUARD, &JS_SAN, &JS_SINKS, file_path,
+                    ));
+                    f
                 })
                 .collect()
         }
@@ -183,7 +218,17 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
 }
 
 /// `(parameter names, body line range)` for every decorated Python tool.
-fn python_tools(lines: &[String]) -> Vec<(HashSet<String>, std::ops::Range<usize>)> {
+/// One discovered tool handler.
+struct Tool {
+    /// Model-chosen parameter names.
+    params: HashSet<String>,
+    /// The whole definition: decorators or the `tool({`/`server.tool(` call.
+    def: std::ops::Range<usize>,
+    /// The handler body.
+    body: std::ops::Range<usize>,
+}
+
+fn python_tools(lines: &[String]) -> Vec<Tool> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
@@ -224,9 +269,11 @@ fn python_tools(lines: &[String]) -> Vec<(HashSet<String>, std::ops::Range<usize
             }
             end += 1;
         }
-        if !params.is_empty() {
-            out.push((params, start..end));
-        }
+        out.push(Tool {
+            params,
+            def: i..end,
+            body: start..end,
+        });
         i = end.max(i + 1);
     }
     out
@@ -266,8 +313,8 @@ fn py_params(sig: &str) -> HashSet<String> {
         .collect()
 }
 
-/// `(parameter names, body line range)` for every JS/TS tool handler.
-fn js_tools(lines: &[String]) -> Vec<(HashSet<String>, std::ops::Range<usize>)> {
+/// Every JS/TS tool handler.
+fn js_tools(lines: &[String]) -> Vec<Tool> {
     let mut out = Vec::new();
     let mut in_server_tool = 0usize;
     for (i, line) in lines.iter().enumerate() {
@@ -290,9 +337,6 @@ fn js_tools(lines: &[String]) -> Vec<(HashSet<String>, std::ops::Range<usize>)> 
             in_server_tool = 0;
         }
         let names = js_params(&params);
-        if names.is_empty() {
-            continue;
-        }
         // Body: from this line until braces opened here are closed.
         let mut depth = 0i32;
         let mut end = i;
@@ -316,9 +360,43 @@ fn js_tools(lines: &[String]) -> Vec<(HashSet<String>, std::ops::Range<usize>)> 
                 break;
             }
         }
-        out.push((names, i..end));
+        // The definition: the nearest `tool(`/`.tool(`/`registerTool(` above,
+        // through the close of that call (an approval flag may follow the
+        // handler).
+        let head = (i.saturating_sub(25)..=i)
+            .rev()
+            .find(|&k| JS_TOOL_CALL.is_match(&lines[k]))
+            .unwrap_or(i);
+        let def_end = call_end(lines, head).max(end);
+        out.push(Tool {
+            params: names,
+            def: head..def_end,
+            body: i..end,
+        });
     }
     out
+}
+
+/// The line after the one where the call opened on `head` closes.
+fn call_end(lines: &[String], head: usize) -> usize {
+    let mut depth = 0i32;
+    let mut opened = false;
+    for (j, l) in lines.iter().enumerate().skip(head).take(400) {
+        for ch in l.chars() {
+            match ch {
+                '(' | '{' | '[' => {
+                    depth += 1;
+                    opened = true;
+                }
+                ')' | '}' | ']' => depth -= 1,
+                _ => {}
+            }
+        }
+        if opened && depth <= 0 {
+            return j + 1;
+        }
+    }
+    head + 1
 }
 
 fn js_params(p: &str) -> HashSet<String> {
@@ -342,6 +420,42 @@ fn js_params(p: &str) -> HashSet<String> {
                 .then(|| name.to_string())
         })
         .collect()
+}
+
+/// A tool whose handler takes an irreversible action with no approval step.
+fn unapproved(
+    lines: &[String],
+    t: &Tool,
+    actions: &[(Regex, &'static str)],
+    file_approval: bool,
+    file_path: &str,
+) -> Vec<Finding> {
+    if file_approval {
+        return Vec::new();
+    }
+    let def = || lines[t.def.clone()].iter();
+    if def().any(|l| TOOL_APPROVAL.is_match(l)) {
+        return Vec::new();
+    }
+    for idx in t.body.clone() {
+        let line = &lines[idx];
+        if let Some((_, what)) = actions.iter().find(|(re, _)| re.is_match(line)) {
+            return vec![finding(
+                "gen_agent_tool_unapproved_action",
+                Severity::Medium,
+                file_path,
+                idx,
+                format!(
+                    "This agent tool {what} with no approval step. The model decides when to \
+                     call it, and a prompt-injected page, email or file can decide for it. Pause \
+                     for a person to confirm (`interrupt()`, `needsApproval`, an MCP elicitation, \
+                     or human-in-the-loop middleware), or limit the tool to drafts the user sends"
+                ),
+                line,
+            )];
+        }
+    }
+    Vec::new()
 }
 
 fn scan_body(
@@ -569,6 +683,71 @@ mod tests {
         assert_eq!(py(bad), vec![3]);
         let js_ok = "execute: async ({ q }) => {\n  const r = await fetch(`https://api.example.com/s?q=${q}`);\n}\n";
         assert!(js(js_ok).is_empty());
+    }
+
+    fn ids(src: &str, path: &str, kind: FileKind) -> Vec<(String, usize)> {
+        detect(src, path, kind)
+            .into_iter()
+            .map(|f| (f.invariant_id, f.line))
+            .collect()
+    }
+    const UNAPPROVED: &str = "gen_agent_tool_unapproved_action";
+
+    #[test]
+    fn refund_tool_without_approval_is_flagged() {
+        let src = "@function_tool\ndef refund(charge_id: str) -> str:\n    stripe.Refund.create(charge=charge_id)\n    return 'ok'\n";
+        assert_eq!(
+            ids(src, "t.py", FileKind::Python),
+            vec![(UNAPPROVED.into(), 3)]
+        );
+    }
+
+    #[test]
+    fn approval_in_handler_decorator_or_graph_clears() {
+        let handler = "@tool\ndef refund(charge_id: str) -> str:\n    if not interrupt({'action': 'refund', 'charge': charge_id})['approved']:\n        return 'cancelled'\n    stripe.Refund.create(charge=charge_id)\n";
+        assert!(ids(handler, "t.py", FileKind::Python).is_empty());
+        let deco = "@function_tool(needs_approval=True)\ndef refund(charge_id: str) -> str:\n    stripe.Refund.create(charge=charge_id)\n";
+        assert!(ids(deco, "t.py", FileKind::Python).is_empty());
+        let graph = "@tool\ndef wipe() -> str:\n    shutil.rmtree('/srv/cache')\n\ngraph = builder.compile(interrupt_before=['tools'])\n";
+        assert!(ids(graph, "t.py", FileKind::Python).is_empty());
+    }
+
+    #[test]
+    fn parameterless_deploy_tool_is_flagged() {
+        let src = "@mcp.tool()\ndef ship() -> str:\n    return subprocess.run(['sh', '-c', 'git push origin main'], text=True).stdout\n";
+        assert_eq!(
+            ids(src, "t.py", FileKind::Python),
+            vec![(UNAPPROVED.into(), 3)]
+        );
+    }
+
+    #[test]
+    fn read_only_tool_is_not_flagged() {
+        let src =
+            "@tool\ndef balance(account: str) -> str:\n    return str(stripe.Balance.retrieve())\n";
+        assert!(ids(src, "t.py", FileKind::Python).is_empty());
+    }
+
+    #[test]
+    fn anthropic_messages_create_is_not_messaging() {
+        let src = "@tool\ndef ask(q: str) -> str:\n    return client.messages.create(model='m', max_tokens=10, messages=[{'role': 'user', 'content': 'hi'}]).content\n";
+        assert!(ids(src, "t.py", FileKind::Python).is_empty());
+    }
+
+    #[test]
+    fn js_send_mail_tool_and_needs_approval() {
+        let bad = "export const sendEmail = tool({\n  description: 'Send an email',\n  inputSchema: z.object({ to: z.string(), body: z.string() }),\n  execute: async ({ to, body }) => {\n    await transporter.sendMail({ to, text: body });\n    return 'sent';\n  },\n});\n";
+        assert_eq!(
+            ids(bad, "t.ts", FileKind::JavaScript),
+            vec![(UNAPPROVED.into(), 5)]
+        );
+        let good = bad.replace(
+            "  description: 'Send an email',\n",
+            "  description: 'Send an email',\n  needsApproval: true,\n",
+        );
+        assert!(ids(&good, "t.ts", FileKind::JavaScript).is_empty());
+        let after = bad.replace("  },\n});", "  },\n  needsApproval: true,\n});");
+        assert!(ids(&after, "t.ts", FileKind::JavaScript).is_empty());
     }
 
     #[test]

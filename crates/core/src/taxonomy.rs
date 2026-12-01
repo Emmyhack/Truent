@@ -1867,6 +1867,19 @@ static TAXONOMY: &[Taxonomy] = &[
         nist_csf: &[N::PR_AA_05, N::PR_PS_01],
     },
     Taxonomy {
+        invariant_id: "gen_agent_tool_unapproved_action",
+        cwe: &[
+            C::UNNECESSARY_PRIVILEGES,
+            C::MISSING_AUTHORIZATION,
+            C::PROMPT_INJECTION,
+        ],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::EXPLOIT_PUBLIC_APPLICATION],
+        nist_csf: &[N::PR_AA_05, N::PR_PS_06],
+    },
+    Taxonomy {
         invariant_id: "gen_agent_tool_unvalidated_input",
         cwe: &[
             C::IMPROPER_INPUT_VALIDATION,
