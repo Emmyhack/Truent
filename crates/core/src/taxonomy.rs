@@ -2125,6 +2125,15 @@ static TAXONOMY: &[Taxonomy] = &[
         nist_csf: &[N::PR_PS_06],
     },
     Taxonomy {
+        invariant_id: "gen_llm_secret_exposure",
+        cwe: &[C::INFORMATION_EXPOSURE, C::PROMPT_INJECTION],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::CREDENTIALS_IN_FILES, A::EXPLOIT_PUBLIC_APPLICATION],
+        nist_csf: &[N::PR_DS_01, N::PR_AA_05],
+    },
+    Taxonomy {
         invariant_id: "gen_log_injection",
         cwe: &[C::LOG_NEUTRALIZATION],
         swc: &[],

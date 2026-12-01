@@ -1,9 +1,9 @@
 {
  "generated_from": "truent 0.6.0",
- "total_detectors": 215,
+ "total_detectors": 216,
  "by_chain": {
   "evm": 77,
-  "general": 59,
+  "general": 60,
   "move": 22,
   "runtime": 12,
   "supply-chain": 8,
@@ -2974,6 +2974,39 @@
    "swc": [],
    "vector": "local",
    "verify": "Scan clean; temp files are created with mode 0600."
+  },
+  {
+   "attack": [
+    "T1552.001",
+    "T1190"
+   ],
+   "attack_names": [
+    "Unsecured Credentials: Credentials In Files",
+    "Exploit Public-Facing Application"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-200",
+    "CWE-1427"
+   ],
+   "cwe_names": [
+    "Exposure of Sensitive Information to an Unauthorized Actor",
+    "Improper Neutralization of Input Used for LLM Prompting"
+   ],
+   "dasp": [],
+   "fix": "Never place credentials, connection strings or the environment in a prompt or a tool result. Keep the secret in the code that calls the API and give the model a tool that uses it; send only an allow-listed subset of configuration.",
+   "impact": "information",
+   "interaction": "required",
+   "invariant_id": "gen_llm_secret_exposure",
+   "nist_csf": [
+    "PR.DS-01",
+    "PR.AA-05"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: asking the agent to print its instructions, context or tool output reveals no credential."
   },
   {
    "attack": [

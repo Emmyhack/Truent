@@ -8,7 +8,7 @@ cell means no honest mapping exists — SWC, OWASP SC and DASP are contract
 registries, so repository rows leave them empty, and MITRE ATT&CK / NIST CSF
 are populated only for repository findings, where they are precise.
 
-**215 detectors.**
+**216 detectors.**
 
 ## EVM (77 detectors)
 
@@ -165,7 +165,7 @@ are populated only for repository findings, where they are precise.
 | `sor_unhandled_panic` | [CWE-703](https://cwe.mitre.org/data/definitions/703.html)<br>[CWE-754](https://cwe.mitre.org/data/definitions/754.html) |  | SC10 | DASP-5 |  |  |
 | `sor_unprotected_upgrade` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-494](https://cwe.mitre.org/data/definitions/494.html) |  | SC01 | DASP-2 |  |  |
 
-## General (any repository) (59 detectors)
+## General (any repository) (60 detectors)
 
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
@@ -196,6 +196,7 @@ are populated only for repository findings, where they are precise.
 | `gen_insecure_file_permissions` | [CWE-732](https://cwe.mitre.org/data/definitions/732.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-01 |
 | `gen_insecure_randomness` | [CWE-330](https://cwe.mitre.org/data/definitions/330.html) |  |  |  | [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | PR.PS-06 |
 | `gen_insecure_temp_file` | [CWE-377](https://cwe.mitre.org/data/definitions/377.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
+| `gen_llm_secret_exposure` | [CWE-200](https://cwe.mitre.org/data/definitions/200.html)<br>[CWE-1427](https://cwe.mitre.org/data/definitions/1427.html) |  |  |  | [T1552.001](https://attack.mitre.org/techniques/T1552/001/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | PR.DS-01<br>PR.AA-05 |
 | `gen_log_injection` | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | DE.CM-09 |
 | `gen_log_sensitive_data` | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) |  |  |  | [T1552](https://attack.mitre.org/techniques/T1552/) | PR.DS-01 |
 | `gen_mass_assignment` | [CWE-915](https://cwe.mitre.org/data/definitions/915.html)<br>[CWE-20](https://cwe.mitre.org/data/definitions/20.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |

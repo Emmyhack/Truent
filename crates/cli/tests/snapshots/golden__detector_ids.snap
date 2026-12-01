@@ -107,6 +107,7 @@ expression: ids
   "gen_insecure_file_permissions",
   "gen_insecure_randomness",
   "gen_insecure_temp_file",
+  "gen_llm_secret_exposure",
   "gen_log_injection",
   "gen_log_sensitive_data",
   "gen_mass_assignment",
