@@ -104,7 +104,7 @@ export function MarketingFooter() {
 
         {/* Oversized watermark of the wordmark, sized to the viewport. */}
         <div className="mb-6 overflow-hidden opacity-[0.16]">
-          <AsciiLogo className="text-[clamp(4px,1.1vw,13px)] !leading-[1.08]" />
+          <AsciiLogo className="text-[clamp(4px,1.1vw,13px)] leading-[1.08]!" />
         </div>
 
         <div className="mb-6 h-px bg-hair" />

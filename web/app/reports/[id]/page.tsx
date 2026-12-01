@@ -85,14 +85,14 @@ function FindingCard({ finding, onStatus }: { finding: Finding; onStatus: (id: s
         <div className="flex items-center gap-4 flex-1 min-w-0">
           <SeverityBadge level={sev} />
           <div className="flex-1 min-w-0">
-            <p className="text-body-md font-[600] text-text">{finding.title}</p>
+            <p className="text-body-md font-semibold text-text">{finding.title}</p>
             <p className="text-xs text-sec mt-0.5 font-mono truncate">{finding.location || 'Location unavailable'}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+        <div className="flex items-center gap-2 shrink-0 ml-4">
           <ExploitabilityBadge level={finding.exploitability} className="hidden sm:inline-block" />
           <EvidenceBadge evidence={finding.evidence} />
-          <span className={clsx('hidden md:inline-flex items-center gap-1 text-xs font-[600] px-2 py-0.5 rounded border', status.cls)}>
+          <span className={clsx('hidden md:inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded border', status.cls)}>
             {status.icon} {status.label}
           </span>
           {expanded ? <ChevronUp size={16} className="text-sec" /> : <ChevronDown size={16} className="text-sec" />}
@@ -146,7 +146,7 @@ function FindingCard({ finding, onStatus }: { finding: Finding; onStatus: (id: s
                 onClick={() => onStatus(finding.id, s)}
                 aria-pressed={finding.status === s}
                 className={clsx(
-                  'inline-flex items-center gap-1 text-xs font-[600] px-2.5 py-1 rounded border transition-colors',
+                  'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded border transition-colors',
                   finding.status === s ? STATUS_CONFIG[s].cls : 'border-hair text-sec hover:text-text',
                 )}
               >
@@ -253,13 +253,13 @@ export default function ReportDetailPage({ params }: { params: Promise<{ id: str
               </span>
               {scan?.language && <ChainTag chain={scan.language} />}
             </div>
-            <h1 className="font-display text-3xl font-[600] text-text mb-2">{scan?.projectName || 'Security report'}</h1>
+            <h1 className="font-display text-3xl font-semibold text-text mb-2">{scan?.projectName || 'Security report'}</h1>
             <p className="text-body-md text-sec">
               {scan ? new Date(scan.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '—'}
               {scan?.durationMs ? ` · ${(scan.durationMs / 1000).toFixed(1)}s` : ''}
             </p>
           </div>
-          <div className="flex gap-2 flex-shrink-0">
+          <div className="flex gap-2 shrink-0">
             <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={exportJson} disabled={!findings.length}>
               Export JSON
             </Button>
@@ -296,7 +296,7 @@ export default function ReportDetailPage({ params }: { params: Promise<{ id: str
               onClick={() => setFilter(filter === key ? 'all' : key)}
               className={clsx('p-5 text-center transition-colors', bg, filter === key ? 'ring-1 ring-inset ring-outline' : 'hover:bg-panel')}
             >
-              <div className={clsx('font-display text-4xl font-[700] mb-1', color)}>{key === 'proven' ? proven : stats[key]}</div>
+              <div className={clsx('font-display text-4xl font-bold mb-1', color)}>{key === 'proven' ? proven : stats[key]}</div>
               <div className="text-label-sm text-sec">{key.toUpperCase()}</div>
             </button>
           ))}
@@ -309,7 +309,7 @@ export default function ReportDetailPage({ params }: { params: Promise<{ id: str
           {!loading && !running && !loadError && !scan?.error && findings.length === 0 && (
             <div className="rounded-card border border-hair bg-panel p-8 text-center">
               <CheckCircle2 className="w-10 h-10 text-low mx-auto mb-3" />
-              <p className="text-text font-[600]">No findings.</p>
+              <p className="text-text font-semibold">No findings.</p>
               <p className="text-sec text-sm mt-1">Every applicable detector ran and reported nothing. A clean scan is a lead, not a proof of safety — pair it with tests and a live probe.</p>
             </div>
           )}

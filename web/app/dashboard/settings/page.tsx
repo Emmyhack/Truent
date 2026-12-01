@@ -58,7 +58,7 @@ export default function SettingsPage() {
   return (
     <AppShell currentPage="settings">
       <div className="p-8 max-w-4xl">
-        <h1 className="font-display text-4xl font-[600] text-text mb-2">
+        <h1 className="font-display text-4xl font-semibold text-text mb-2">
           Settings
         </h1>
         <p className="text-body-lg text-sec mb-8">
@@ -67,7 +67,7 @@ export default function SettingsPage() {
 
         {/* Profile Section */}
         <div className="bg-panel border border-hair rounded-lg p-8 mb-6">
-          <h2 className="font-display text-2xl font-[600] text-text mb-6">
+          <h2 className="font-display text-2xl font-semibold text-text mb-6">
             Profile
           </h2>
 
@@ -82,7 +82,7 @@ export default function SettingsPage() {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-none focus:border-brand transition"
+                className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-hidden focus:border-brand transition"
               />
             </div>
 
@@ -96,7 +96,7 @@ export default function SettingsPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-none focus:border-brand transition"
+                className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-hidden focus:border-brand transition"
               />
               <p className="text-xs text-sec mt-2">
                 Your email is used for account recovery and important notifications.
@@ -119,7 +119,7 @@ export default function SettingsPage() {
 
         {/* API Keys Section */}
         <div className="bg-panel border border-hair rounded-lg p-8 mb-6">
-          <h2 className="font-display text-2xl font-[600] text-text mb-6">
+          <h2 className="font-display text-2xl font-semibold text-text mb-6">
             API Keys
           </h2>
 
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                     type={showApiKey ? 'text' : 'password'}
                     value={apiKey}
                     readOnly
-                    className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text font-mono text-sm focus:outline-none focus:border-brand transition"
+                    className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text font-mono text-sm focus:outline-hidden focus:border-brand transition"
                   />
                   <button
                     onClick={() => setShowApiKey(!showApiKey)}
@@ -154,7 +154,7 @@ export default function SettingsPage() {
                   size="sm"
                   icon={copiedApiKey ? <Check size={16} /> : <Copy size={16} />}
                   onClick={handleCopyApiKey}
-                  className="flex-shrink-0"
+                  className="shrink-0"
                 >
                   {copiedApiKey ? 'Copied' : 'Copy'}
                 </Button>
@@ -180,7 +180,7 @@ export default function SettingsPage() {
 
         {/* Subscription Section — read from /api/account/entitlement, never hard-coded */}
         <div className="bg-panel border border-hair rounded-lg p-8">
-          <h2 className="font-display text-2xl font-[600] text-text mb-6">
+          <h2 className="font-display text-2xl font-semibold text-text mb-6">
             Subscription
           </h2>
           <div className="space-y-6">
@@ -200,7 +200,7 @@ export default function SettingsPage() {
 
         {/* Danger Zone */}
         <div className="bg-critical/5 border border-critical rounded-lg p-8 mt-6">
-          <h2 className="font-display text-2xl font-[600] text-critical mb-4 flex items-center gap-2">
+          <h2 className="font-display text-2xl font-semibold text-critical mb-4 flex items-center gap-2">
             <AlertCircle className="w-6 h-6" />
             Danger Zone
           </h2>

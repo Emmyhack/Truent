@@ -145,7 +145,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                   }`}
                 >
                   <Github className="w-5 h-5 mx-auto mb-2 text-text" />
-                  <p className="text-sm font-[600] text-text">GitHub Repository</p>
+                  <p className="text-sm font-semibold text-text">GitHub Repository</p>
                 </button>
                 <button
                   onClick={() => setScanMode('upload')}
@@ -156,7 +156,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                   }`}
                 >
                   <FolderOpen className="w-5 h-5 mx-auto mb-2 text-text" />
-                  <p className="text-sm font-[600] text-text">Upload a file</p>
+                  <p className="text-sm font-semibold text-text">Upload a file</p>
                 </button>
               </div>
 
@@ -179,7 +179,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                       value={githubUrl}
                       onChange={(e) => setGithubUrl(e.target.value)}
                       placeholder="https://github.com/user/repo"
-                      className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-none focus:border-brand transition"
+                      className="w-full px-4 py-2.5 bg-surface-2 border border-hair rounded-lg text-text placeholder-on-surface-variant focus:outline-hidden focus:border-brand transition"
                     />
                     <p className="text-xs text-sec mt-2">
                       Repository ingestion is not enabled in the hosted dashboard yet. Scan a repository with the CLI (truent scan . --chain auto) or upload a single file here.
@@ -215,7 +215,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                       />
                       <div className="px-4 py-6 bg-surface-2 border-2 border-dashed border-hair rounded-lg text-center hover:border-brand transition">
                         <Upload className="w-8 h-8 mx-auto mb-2 text-sec" />
-                        <p className="text-sm text-text font-[600] mb-1">
+                        <p className="text-sm text-text font-semibold mb-1">
                           Click to upload or drag and drop
                         </p>
                         <p className="text-xs text-sec">
@@ -245,7 +245,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <p className="text-sm font-[600] text-text">
+                  <p className="text-sm font-semibold text-text">
                     {scanStatus === 'uploading' ? 'Uploading' : 'Scanning'}...
                   </p>
                   <p className="text-sm text-sec">{progress}%</p>
@@ -270,7 +270,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
           {scanStatus === 'error' && (
             <div className="space-y-4">
               <div className="flex items-start gap-3 rounded-lg border border-critical/30 bg-critical/10 p-4">
-                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-critical" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-critical" />
                 <p className="text-sm text-critical">{error}</p>
                 {quotaHit && <a href="/pricing" className="mt-2 inline-block text-sm font-medium text-acc-text hover:underline">See plans and scan packs →</a>}
               </div>
@@ -282,9 +282,9 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
           {scanStatus === 'complete' && findings && (
             <div className="space-y-4">
               <div className="bg-medium/10 border border-medium rounded-lg p-4 flex items-center gap-3">
-                <CheckCircle className="w-6 h-6 text-medium flex-shrink-0" />
+                <CheckCircle className="w-6 h-6 text-medium shrink-0" />
                 <div>
-                  <p className="font-[600] text-text">Scan Complete!</p>
+                  <p className="font-semibold text-text">Scan Complete!</p>
                   <p className="text-sm text-sec">
                     {findings.reduce((acc, f) => acc + f.count, 0)} findings detected
                   </p>
@@ -303,7 +303,7 @@ export function ScanModal({ isOpen, onClose }: ScanModalProps) {
                   return (
                     <div key={severity.key} className="text-center">
                       <div
-                        className={`font-display text-2xl font-[700] mb-1 ${
+                        className={`font-display text-2xl font-bold mb-1 ${
                           severity.key === 'critical'
                             ? 'text-critical'
                             : severity.key === 'high'

@@ -45,11 +45,11 @@ export default function NotFound() {
           </span>
 
           <div className="mt-[30px] overflow-hidden opacity-[0.28]">
-            <AsciiLogo className="text-[clamp(4px,1.5vw,11px)] !leading-[1.08]" />
+            <AsciiLogo className="text-[clamp(4px,1.5vw,11px)] leading-[1.08]!" />
           </div>
 
           <h1
-            className="m-0 mt-[18px] text-[clamp(78px,14vw,140px)] font-light leading-[0.9] tracking-[-0.05em] text-acc-text"
+            className="m-0 mt-[18px] text-[clamp(78px,14vw,140px)] font-light leading-[0.9] tracking-tighter text-acc-text"
           >
             404
           </h1>

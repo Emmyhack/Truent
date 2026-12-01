@@ -85,10 +85,10 @@ export function DocsShell({
         )}
       >
         {/* Sidebar header */}
-        <div className="flex-shrink-0 p-4 border-b border-hair">
+        <div className="shrink-0 p-4 border-b border-hair">
           <Link href="/" className="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity">
             <ShieldCheck size={18} className="text-acc-text" />
-            <span className="font-mono font-[600] text-text text-sm">Truent</span>
+            <span className="font-mono font-semibold text-text text-sm">Truent</span>
             <span className="text-label-sm text-sec ml-1">Docs</span>
           </Link>
           {/* Sidebar search */}
@@ -99,7 +99,7 @@ export function DocsShell({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search docs…"
-              className="w-full bg-panel border border-hair rounded-md px-3 pl-8 py-1.5 text-xs text-text placeholder-outline-variant focus:outline-none focus:border-brand transition-colors"
+              className="w-full bg-panel border border-hair rounded-md px-3 pl-8 py-1.5 text-xs text-text placeholder-outline-variant focus:outline-hidden focus:border-brand transition-colors"
             />
             {searchQuery && (
               <button
@@ -127,13 +127,13 @@ export function DocsShell({
                       className={clsx(
                         'flex items-center justify-between px-3 py-2 rounded-lg text-body-md transition-colors',
                         isActive(item.href)
-                          ? 'bg-brand/10 text-text font-[500] border-l-2 border-brand pl-[10px]'
+                          ? 'bg-brand/10 text-text font-medium border-l-2 border-brand pl-[10px]'
                           : 'text-sec hover:bg-panel hover:text-text',
                       )}
                     >
                       <span>{item.label}</span>
                       {item.badge && (
-                        <span className="text-xs text-acc-text bg-brand/15 border border-brand/20 px-1.5 py-0.5 rounded font-[600]">
+                        <span className="text-xs text-acc-text bg-brand/15 border border-brand/20 px-1.5 py-0.5 rounded font-semibold">
                           {item.badge}
                         </span>
                       )}
@@ -146,7 +146,7 @@ export function DocsShell({
         </nav>
 
         {/* Sidebar footer */}
-        <div className="flex-shrink-0 p-4 border-t border-hair space-y-2">
+        <div className="shrink-0 p-4 border-t border-hair space-y-2">
           <Link href="https://github.com/Emmyhack/Truent" target="_blank" rel="noopener"
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-sec hover:text-text hover:bg-panel transition-colors text-body-md">
             <Github size={14} />
@@ -162,7 +162,7 @@ export function DocsShell({
       {/* Main content */}
       <div className="flex-1 flex flex-col md:ml-64 overflow-hidden">
         {/* Top bar */}
-        <header className="flex-shrink-0 border-b border-hair bg-surface-2/95 backdrop-blur-sm sticky top-0 z-20">
+        <header className="shrink-0 border-b border-hair bg-surface-2/95 backdrop-blur-xs sticky top-0 z-20">
           <div className="px-6 py-3 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
@@ -192,7 +192,7 @@ export function DocsShell({
                 </Link>
               )}
               <Link href="/dashboard"
-                className="text-xs font-[600] bg-acc/15 border border-brand text-acc-text px-3 py-1.5 rounded-lg hover:bg-brand/90 transition-colors">
+                className="text-xs font-semibold bg-acc/15 border border-brand text-acc-text px-3 py-1.5 rounded-lg hover:bg-brand/90 transition-colors">
                 Dashboard →
               </Link>
             </div>
@@ -208,7 +208,7 @@ export function DocsShell({
 
             {/* Table of contents */}
             {tableOfContents && tableOfContents.length > 0 && (
-              <aside className="hidden xl:block w-52 flex-shrink-0 py-12 pr-6">
+              <aside className="hidden xl:block w-52 shrink-0 py-12 pr-6">
                 <nav className="sticky top-8">
                   <p className="text-label-sm text-sec mb-4">ON THIS PAGE</p>
                   <ul className="space-y-2.5">

@@ -16,7 +16,7 @@ export default function SupportPage() {
   return (
     <AppShell currentPage="support">
       <div className="p-6 lg:p-8 max-w-4xl">
-        <h1 className="font-display text-3xl font-[600] text-text mb-2">Help & Support</h1>
+        <h1 className="font-display text-3xl font-semibold text-text mb-2">Help & Support</h1>
         <p className="text-body-md text-sec mb-10">Find answers, reach our team, or browse the documentation.</p>
 
         {/* Quick links */}
@@ -31,18 +31,18 @@ export default function SupportPage() {
               rel={card.href.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="bg-panel border border-hair rounded-card p-6 hover:border-brand transition-colors group">
               <div className="w-10 h-10 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center mb-4">{card.icon}</div>
-              <h3 className="font-display text-base font-[600] text-text mb-1 group-hover:text-acc-text transition-colors">{card.title}</h3>
+              <h3 className="font-display text-base font-semibold text-text mb-1 group-hover:text-acc-text transition-colors">{card.title}</h3>
               <p className="text-body-md text-sec">{card.desc}</p>
             </Link>
           ))}
         </div>
 
         {/* FAQ */}
-        <h2 className="font-display text-xl font-[600] text-text mb-5">Common Questions</h2>
+        <h2 className="font-display text-xl font-semibold text-text mb-5">Common Questions</h2>
         <div className="space-y-3 mb-10">
           {FAQS.map((faq, i) => (
             <div key={i} className="bg-panel border border-hair rounded-card p-5">
-              <p className="font-display text-base font-[600] text-text mb-2">{faq.q}</p>
+              <p className="font-display text-base font-semibold text-text mb-2">{faq.q}</p>
               <p className="text-body-md text-sec leading-6">{faq.a}</p>
             </div>
           ))}
@@ -50,7 +50,7 @@ export default function SupportPage() {
 
         <div className="bg-brand/5 border border-brand/20 rounded-card p-6 flex items-center justify-between">
           <div>
-            <p className="font-display text-base font-[600] text-text mb-1">Still need help?</p>
+            <p className="font-display text-base font-semibold text-text mb-1">Still need help?</p>
             <p className="text-body-md text-sec">Our team is available Mon–Fri, 9am–6pm UTC.</p>
           </div>
           <Link href="/contact">

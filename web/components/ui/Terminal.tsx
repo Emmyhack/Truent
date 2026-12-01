@@ -29,7 +29,7 @@ export function Terminal({ title = 'truent-cli --scan ./contracts/Vault.sol', sh
   }, [visibleLines, output.length])
 
   const getPrefixStyles = (type?: string) => {
-    const baseStyles = 'inline-block px-1.5 py-0.5 rounded-xs font-[600] text-label-sm'
+    const baseStyles = 'inline-block px-1.5 py-0.5 rounded-xs font-semibold text-label-sm'
     
     switch (type) {
       case 'critical':
