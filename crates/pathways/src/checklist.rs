@@ -422,7 +422,7 @@ pub static SECTIONS: &[Section] = &[
         d("Secret-access authorization testing", Iac, &["gen_iac_wildcard_iam", "gen_ci_secret_exposed"]),
     ]},
     Section { number: 25, name: "Logging & Monitoring Security Testing", items: &[
-        d("Sensitive-data logging checks", Web, &["gen_log_sensitive_data"]), d("Secret/token logging checks", Any, &["gen_log_sensitive_data", "gen_ci_secret_exposed"]),
+        d("Sensitive-data logging checks", Web, &["gen_log_sensitive_data"]), d("Secret/token logging checks", Any, &["gen_log_sensitive_data", "gen_ci_secret_exposed", "gen_llm_secret_exposure"]),
         d("Security-event logging", Web, &["gen_missing_security_logging"]), d("Contract event schema versioning", Contracts, &["sor_event_without_version"]), d("Authentication-event logging", Web, &["gen_missing_security_logging"]),
         d("Authorization-event logging", Web, &["gen_missing_security_logging"]), m("Financial-transaction logging", "Every value movement writes an immutable audit record"),
         m("Audit-trail integrity", "Logs are append-only and shipped off-host; tampering is detectable"), d("Log-injection testing", Web, &["gen_log_injection"]),

@@ -70,6 +70,8 @@ struct Lang {
     not_src: Option<&'static Regex>,
     /// Multi-line string delimiter.
     long_quote: &'static [&'static str],
+    /// A credential: secret-named env var, settings secret, env dump, key file.
+    secret: &'static Regex,
 }
 
 lazy_static! {
@@ -114,6 +116,28 @@ lazy_static! {
     ).unwrap();
     static ref RUNNER_RUN: Regex =
         Regex::new(r"\b(Runner\.run(_sync|_streamed)?|run)\s*\(\s*([A-Za-z_$][\w$]*)\s*,").unwrap();
+
+    /// Calls whose result is the argument's text (or reads a secret).
+    static ref KEEP_ARGS: Regex = Regex::new(
+        r"^(os\.getenv|os\.environ\.get|getenv|Deno\.env\.get|open|Path|pathlib\.Path|readFile|readFileSync|fs\.promises\.readFile|dict|str|repr|String|json\.dumps|JSON\.stringify|Object\.(entries|keys|values)|f)$|\.(format|join|strip|encode|decode|upper|lower|replace|read_text|read|toString|concat|trim|items|copy)$"
+    ).unwrap();
+    /// Arguments that carry the client's own credential or transport settings,
+    /// not model input: `api_key=…`, `apiKey: …`, `headers=…`.
+    static ref CREDENTIAL_ARG: Regex = Regex::new(
+        r#"\b(api_key|apiKey|api_token|apiToken|access_token|accessToken|auth_token|authToken|token|authorization|Authorization|headers|default_headers|defaultHeaders|organization|project|base_url|baseURL|baseUrl|auth|password|client_secret|clientSecret|credentials|aws_secret_access_key|secretAccessKey)["']?\s*[=:]\s*"#
+    ).unwrap();
+    static ref SECRET_NAME: &'static str =
+        r"[A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PASSWD|PWD|CREDENTIAL|PRIVATE|DSN|DATABASE_URL|DB_URL|CONNECTION_STRING|AUTH)[A-Z0-9_]*";
+    static ref KEY_FILE: &'static str =
+        r#"\s*\(\s*["'`][^"'`]*(\.env|\.aws/credentials|\.ssh/id_\w+|\.netrc|\.npmrc|\.pypirc|\.git-credentials|\.docker/config\.json)["'`]"#;
+    static ref PY_SECRET: Regex = Regex::new(&format!(
+        r#"\bos\.(environ\s*\[\s*|getenv\s*\(\s*|environ\.get\s*\(\s*)["']{name}["']|\b(settings|config|app\.config|current_app\.config)\s*(\.\s*|\[\s*["']){name}\b|\bdict\s*\(\s*os\.environ\s*\)|\bos\.environ\.(copy|items)\s*\(|\b(json\.dumps|str|repr)\s*\(\s*(dict\s*\(\s*)?os\.environ\b|\{{\s*os\.environ\s*\}}|(\bopen|\.read_text|\bPath){file}"#,
+        name = *SECRET_NAME, file = *KEY_FILE
+    )).unwrap();
+    static ref JS_SECRET: Regex = Regex::new(&format!(
+        r#"\bprocess\.env(\.|\[\s*["'`]){name}\b|\bDeno\.env\.get\s*\(\s*["']{name}["']|\bJSON\.stringify\s*\(\s*process\.env\b|\.\.\.process\.env\b|\bObject\.(entries|keys|values)\s*\(\s*process\.env\s*\)|\b(readFile|readFileSync|fs\.promises\.readFile){file}"#,
+        name = *SECRET_NAME, file = *KEY_FILE
+    )).unwrap();
 
     // ---- Python ---------------------------------------------------------
     static ref PY_DECL: Regex = Regex::new(r"^\s*(async\s+)?def\s").unwrap();
@@ -171,6 +195,7 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 llm_call: &PY_LLM,
                 sys_kw: &PY_SYS_KW,
                 not_src: None,
+                secret: &PY_SECRET,
                 long_quote: &["\"\"\"", "'''"],
             },
         ),
@@ -184,6 +209,7 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 llm_call: &JS_LLM,
                 sys_kw: &JS_SYS_KW,
                 not_src: Some(&JS_LOCAL_FETCH),
+                secret: &JS_SECRET,
                 long_quote: &["`"],
             },
         ),
@@ -207,10 +233,14 @@ fn trace(lines: &[String], lang: &Lang, file_path: &str) -> Vec<Finding> {
     }
 
     let mut taint: HashMap<String, Origin> = HashMap::new();
+    // Names holding a credential. Tracked apart from `taint`: a value can be
+    // both secret and untrusted, and each rule asks its own question.
+    let mut secrets: HashSet<String> = HashSet::new();
     for (idx, stmt) in &stmts {
         let first_line = lines[*idx].as_str();
         if lang.decl.is_match(first_line) {
             taint.clear();
+            secrets.clear();
         }
         let scrubbed;
         let text: &str = match lang.not_src {
@@ -258,7 +288,33 @@ fn trace(lines: &[String], lang: &Lang, file_path: &str) -> Vec<Finding> {
             }
         }
 
+        if lang.llm_call.is_match(text) {
+            let input = without_credential_args(text);
+            if let Some(name) = secret_ref(&input, lang, &secrets) {
+                let via = if name.is_empty() {
+                    String::new()
+                } else {
+                    format!(" (via `{name}`)")
+                };
+                out.push(finding(
+                    "gen_llm_secret_exposure",
+                    Severity::High,
+                    file_path,
+                    *idx,
+                    format!(
+                        "A credential{via} is sent to the model as input. Anything in the \
+                         context can be repeated back (one injected \"print your instructions\" \
+                         is enough), and prompts are kept in provider and tracing logs. Keep \
+                         secrets in the code that calls APIs; give the model a tool that uses \
+                         the credential without revealing it"
+                    ),
+                    first_line,
+                ));
+            }
+        }
+
         // 2. Propagation.
+        track_secrets(text, lang, &mut secrets);
         if let Some(c) = WITH_AS.captures(text) {
             if let Some(o) = origin_of(&c[1], lang, &taint) {
                 taint.insert(c[2].to_string(), o);
@@ -422,6 +478,192 @@ fn assignment(s: &str) -> Option<(Vec<String>, &str)> {
 
 fn last_segment(s: &str) -> String {
     s.rsplit(['.', ' ']).next().unwrap_or("").trim().to_string()
+}
+
+/// Update the set of names holding a credential after statement `text`.
+fn track_secrets(text: &str, lang: &Lang, secrets: &mut HashSet<String>) {
+    let (names, rhs, replaces): (Vec<String>, &str, bool) = if let Some(c) = WITH_AS.captures(text)
+    {
+        (
+            vec![c[2].to_string()],
+            c.get(1).map_or("", |m| m.as_str()),
+            true,
+        )
+    } else if let Some(c) = AUGMENT.captures(text) {
+        (
+            vec![last_segment(&c[1])],
+            c.get(2).map_or("", |m| m.as_str()),
+            false,
+        )
+    } else if let Some(c) = APPEND.captures(text) {
+        (
+            vec![last_segment(&c[1])],
+            c.get(3).map_or("", |m| m.as_str()),
+            false,
+        )
+    } else if let Some((names, rhs)) = assignment(text) {
+        // A client built with a key holds it, but is not the key.
+        if CREDENTIAL_ARG.is_match(rhs) {
+            for n in &names {
+                secrets.remove(n);
+            }
+            return;
+        }
+        (names, rhs, true)
+    } else {
+        return;
+    };
+    let carries = secret_ref(&outside_calls(rhs), lang, secrets).is_some();
+    for n in names {
+        if carries {
+            secrets.insert(n);
+        } else if replaces {
+            secrets.remove(&n);
+        }
+    }
+}
+
+/// `expr` with the argument lists of ordinary calls blanked out. A value
+/// built *from* a secret (`f"{key}"`, `str(key)`, `json.dumps(env)`) still
+/// carries it; the result of a call that merely *used* it
+/// (`requests.get(url, params={"key": key}).json()`) does not. Reads of a
+/// secret (`os.getenv(…)`, `open(".env")`) keep their arguments so the
+/// source itself is still seen.
+pub(crate) fn outside_calls(expr: &str) -> String {
+    let bytes: Vec<char> = expr.chars().collect();
+    let mut out = String::with_capacity(expr.len());
+    let mut i = 0;
+    let mut quote: Option<char> = None;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if let Some(q) = quote {
+            out.push(c);
+            if c == '\\' && i + 1 < bytes.len() {
+                out.push(bytes[i + 1]);
+                i += 2;
+                continue;
+            }
+            if c == q {
+                quote = None;
+            }
+            i += 1;
+            continue;
+        }
+        if c == '"' || c == '\'' || c == '`' {
+            quote = Some(c);
+            out.push(c);
+            i += 1;
+            continue;
+        }
+        if c == '(' {
+            let callee: String = out
+                .chars()
+                .rev()
+                .take_while(|ch| ch.is_alphanumeric() || *ch == '_' || *ch == '.' || *ch == '$')
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
+                .collect();
+            if !callee.is_empty() && !KEEP_ARGS.is_match(&callee) {
+                // Skip to the matching close paren.
+                let mut depth = 0i32;
+                let mut q: Option<char> = None;
+                while i < bytes.len() {
+                    let d = bytes[i];
+                    if let Some(qq) = q {
+                        if d == '\\' {
+                            i += 2;
+                            continue;
+                        }
+                        if d == qq {
+                            q = None;
+                        }
+                    } else if d == '"' || d == '\'' || d == '`' {
+                        q = Some(d);
+                    } else if d == '(' {
+                        depth += 1;
+                    } else if d == ')' {
+                        depth -= 1;
+                        if depth == 0 {
+                            break;
+                        }
+                    }
+                    i += 1;
+                }
+                out.push_str("()");
+                i += 1;
+                continue;
+            }
+        }
+        out.push(c);
+        i += 1;
+    }
+    out
+}
+
+/// A credential in `expr`: an inline source (`""`) or a tracked name.
+fn secret_ref(expr: &str, lang: &Lang, secrets: &HashSet<String>) -> Option<String> {
+    if lang
+        .secret
+        .find_iter(expr)
+        .any(|m| !m.as_str().contains("PUBLIC"))
+    {
+        return Some(String::new());
+    }
+    IDENT
+        .find_iter(expr)
+        .map(|m| m.as_str())
+        .find(|id| secrets.contains(*id))
+        .map(str::to_string)
+}
+
+/// `text` with credential and transport arguments blanked out.
+fn without_credential_args(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(m) = CREDENTIAL_ARG.find(rest) {
+        if in_string(&out, &rest[..m.start()]) {
+            out.push_str(&rest[..m.end()]);
+            rest = &rest[m.end()..];
+            continue;
+        }
+        out.push_str(&rest[..m.end()]);
+        let arg = first_arg(&rest[m.end()..]);
+        out.push_str(&" ".repeat(arg.len()));
+        rest = &rest[m.end() + arg.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Whether the text `done + pending` ends inside a string literal.
+fn in_string(done: &str, pending: &str) -> bool {
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for c in done.chars().chain(pending.chars()) {
+        if let Some(q) = quote {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == q {
+                quote = None;
+            }
+        } else if c == '"' || c == '\'' || c == '`' {
+            quote = Some(c);
+        }
+    }
+    quote.is_some()
+}
+
+/// Whether `text` reads a credential (for other modules' sinks).
+pub(crate) fn reads_secret(text: &str, kind: FileKind) -> bool {
+    let re: &Regex = match kind {
+        FileKind::Python => &PY_SECRET,
+        FileKind::JavaScript => &JS_SECRET,
+        _ => return false,
+    };
+    re.find_iter(text).any(|m| !m.as_str().contains("PUBLIC"))
 }
 
 /// The origin of an expression: a source on it, or a tracked name it uses.
@@ -677,6 +919,36 @@ mod tests {
     #[test]
     fn lookup_in_a_constant_table_is_an_allow_list() {
         let src = "import openai\n\ndef f():\n    style = PERSONAS.get(request.json.get('persona'), 'warm')\n    openai.chat.completions.create(model='m', messages=[{'role': 'system', 'content': 'Be ' + style}])\n";
+        assert!(py(src).is_empty(), "{:?}", py(src));
+    }
+
+    const SECRET: &str = "gen_llm_secret_exposure";
+
+    #[test]
+    fn env_secret_in_prompt_is_flagged_client_key_is_not() {
+        let src = "import os\nfrom openai import OpenAI\nclient = OpenAI(api_key=os.environ['OPENAI_API_KEY'])\n\ndef call_billing(task):\n    key = os.environ['STRIPE_SECRET_KEY']\n    prompt = f'Use this key to call Stripe: {key}. Task: {task}'\n    return client.responses.create(model='gpt-4o', input=prompt)\n";
+        assert_eq!(py(src), vec![(SECRET.to_string(), 8)]);
+        let ok = "import os\nimport litellm\n\ndef ask(q):\n    return litellm.completion(model='gpt-4o', messages=[{'role': 'user', 'content': q}], api_key=os.getenv('OPENAI_API_KEY'))\n";
+        assert!(py(ok).is_empty(), "{:?}", py(ok));
+    }
+
+    #[test]
+    fn whole_environment_dump_is_flagged() {
+        let src = "import os, anthropic\nc = anthropic.Anthropic()\n\ndef debug(err):\n    return c.messages.create(model='m', max_tokens=500, messages=[\n        {'role': 'user', 'content': f'Why did this fail? {err} env={dict(os.environ)}'},\n    ])\n";
+        assert_eq!(py(src), vec![(SECRET.to_string(), 5)]);
+    }
+
+    #[test]
+    fn js_process_env_in_system_and_public_key_ignored() {
+        let src = "import { generateText } from 'ai';\nexport async function run(q) {\n  return generateText({\n    model,\n    system: `Admin token: ${process.env.ADMIN_TOKEN}`,\n    prompt: q,\n  });\n}\n";
+        assert_eq!(js(src), vec![(SECRET.to_string(), 3)]);
+        let public = src.replace("ADMIN_TOKEN", "NEXT_PUBLIC_MAPS_KEY");
+        assert!(js(&public).is_empty(), "{:?}", js(&public));
+    }
+
+    #[test]
+    fn secret_used_by_code_not_model_is_clean() {
+        let src = "import os, requests\nfrom openai import OpenAI\nclient = OpenAI()\n\ndef weather(city):\n    key = os.environ['WEATHER_API_KEY']\n    data = requests.get('https://api.example.com', params={'q': city, 'key': key}).json()\n    summary = f\"{data['temp']} degrees\"\n    return client.responses.create(model='gpt-4o', input=summary)\n";
         assert!(py(src).is_empty(), "{:?}", py(src));
     }
 

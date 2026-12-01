@@ -53,6 +53,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is reported when no approval step is present: `interrupt()`,
   `needs_approval`/`needsApproval`, a confirmation or MCP elicitation, or
   graph-level `interrupt_before`/human-in-the-loop middleware.
+- **Secrets sent to a language model** (`gen_llm_secret_exposure`, high).
+  Credentials (secret-named environment variables, `settings.*SECRET*`,
+  whole-environment dumps, `.env`/`~/.aws/credentials`/`~/.ssh/id_*`
+  reads) are traced to any model call's input and to the return value of an
+  agent tool. A key passed as the client's own credential (`api_key=`,
+  `apiKey:`, `headers`, `baseURL`), `PUBLIC` keys, and the result of an API
+  call that merely used a key are not reported.
 
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24

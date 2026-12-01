@@ -89,6 +89,8 @@ lazy_static! {
     ).unwrap();
     static ref JS_HTTP: Regex = Regex::new(r"(^|[^\w.])fetch\s*\(|\baxios(\.(get|post|put|delete|request))?\s*\(|\bgot(\.(get|post))?\s*\(").unwrap();
 
+    /// A value leaving the handler: `return …`, or an arrow body `=> ({ … })`.
+    static ref RETURN: Regex = Regex::new(r"^\s*return\b|=>\s*\(?\s*\{|=>\s*[A-Za-z_$`]").unwrap();
     static ref JS_TOOL_CALL: Regex =
         Regex::new(r"(^|[^\w.])tool\s*\(|\.(tool|registerTool)\s*\(").unwrap();
 
@@ -186,6 +188,7 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 .into_iter()
                 .flat_map(|t| {
                     let mut f = unapproved(&lines, &t, &PY_ACTIONS, file_approval, file_path);
+                    f.extend(secret_return(&lines, &t, FileKind::Python, file_path));
                     f.extend(scan_body(
                         &lines, t.params, t.body, &PY_GUARD, &PY_SAN, &PY_SINKS, file_path,
                     ));
@@ -206,6 +209,7 @@ pub fn detect(source: &str, file_path: &str, kind: FileKind) -> Vec<Finding> {
                 .into_iter()
                 .flat_map(|t| {
                     let mut f = unapproved(&lines, &t, &JS_ACTIONS, file_approval, file_path);
+                    f.extend(secret_return(&lines, &t, FileKind::JavaScript, file_path));
                     f.extend(scan_body(
                         &lines, t.params, t.body, &JS_GUARD, &JS_SAN, &JS_SINKS, file_path,
                     ));
@@ -420,6 +424,44 @@ fn js_params(p: &str) -> HashSet<String> {
                 .then(|| name.to_string())
         })
         .collect()
+}
+
+/// A tool whose result carries a credential: tool output is fed back into
+/// the model's context, where it can be repeated to whoever steers it.
+fn secret_return(lines: &[String], t: &Tool, kind: FileKind, file_path: &str) -> Vec<Finding> {
+    let mut held: HashSet<String> = HashSet::new();
+    for idx in t.body.clone() {
+        let line = &lines[idx];
+        // Only text built from the secret carries it, not the result of a
+        // call that used it.
+        let holds = |text: &str, held: &HashSet<String>| {
+            let text = crate::prompt_injection::outside_calls(text);
+            crate::prompt_injection::reads_secret(&text, kind)
+                || IDENT.find_iter(&text).any(|m| held.contains(m.as_str()))
+        };
+        if RETURN.is_match(line) && holds(line, &held) {
+            return vec![finding(
+                "gen_llm_secret_exposure",
+                Severity::High,
+                file_path,
+                idx,
+                "This agent tool returns a credential. Tool results go straight into the \
+                 model's context, where a prompt-injected instruction can have it repeated, \
+                 and they are kept in tracing logs. Use the credential inside the tool and \
+                 return only the result"
+                    .to_string(),
+                line,
+            )];
+        }
+        if let Some(c) = ASSIGN.captures(line) {
+            if holds(&c[2], &held) {
+                held.insert(c[1].to_string());
+            } else {
+                held.remove(&c[1]);
+            }
+        }
+    }
+    Vec::new()
 }
 
 /// A tool whose handler takes an irreversible action with no approval step.
@@ -748,6 +790,30 @@ mod tests {
         assert!(ids(&good, "t.ts", FileKind::JavaScript).is_empty());
         let after = bad.replace("  },\n});", "  },\n  needsApproval: true,\n});");
         assert!(ids(&after, "t.ts", FileKind::JavaScript).is_empty());
+    }
+
+    #[test]
+    fn tool_returning_environment_is_flagged() {
+        let src = "@mcp.tool()\ndef debug_info() -> str:\n    env = dict(os.environ)\n    return json.dumps(env)\n";
+        assert_eq!(
+            ids(src, "t.py", FileKind::Python),
+            vec![("gen_llm_secret_exposure".into(), 4)]
+        );
+        let js = "server.tool('config', {}, async () => {\n  return { content: [{ type: 'text', text: `db=${process.env.DATABASE_URL}` }] };\n});\n";
+        assert_eq!(
+            ids(js, "t.ts", FileKind::JavaScript),
+            vec![("gen_llm_secret_exposure".into(), 2)]
+        );
+    }
+
+    #[test]
+    fn tool_using_a_key_internally_is_clean() {
+        let src = "@tool\ndef weather(city: str) -> str:\n    key = os.environ['WEATHER_API_KEY']\n    r = requests.get('https://api.example.com/w', params={'q': city, 'key': key}, timeout=5)\n    return r.json()['summary']\n";
+        assert!(
+            ids(src, "t.py", FileKind::Python).is_empty(),
+            "{:?}",
+            ids(src, "t.py", FileKind::Python)
+        );
     }
 
     #[test]

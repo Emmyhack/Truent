@@ -358,6 +358,30 @@ expression: rows(all)
     "HIGH"
   ],
   [
+    "bad/llm_secrets.py",
+    "gen_llm_secret_exposure",
+    16,
+    "HIGH"
+  ],
+  [
+    "bad/llm_secrets.py",
+    "gen_llm_secret_exposure",
+    20,
+    "HIGH"
+  ],
+  [
+    "bad/llm_secrets.py",
+    "gen_llm_secret_exposure",
+    33,
+    "HIGH"
+  ],
+  [
+    "bad/llm_secrets.ts",
+    "gen_llm_secret_exposure",
+    6,
+    "HIGH"
+  ],
+  [
     "bad/mcp_tools.py",
     "gen_agent_tool_unvalidated_input",
     16,

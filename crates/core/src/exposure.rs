@@ -1127,6 +1127,15 @@ static EXPOSURE: &[Exposure] = &[
         verify: "Scan clean; temp files are created with mode 0600.",
     },
     Exposure {
+        invariant_id: "gen_llm_secret_exposure",
+        vector: Vector::Network,
+        prereq: Prereq::None,
+        interaction: Interaction::Required,
+        impact: Impact::Information,
+        fix: "Never place credentials, connection strings or the environment in a prompt or a tool result. Keep the secret in the code that calls the API and give the model a tool that uses it; send only an allow-listed subset of configuration.",
+        verify: "Test: asking the agent to print its instructions, context or tool output reveals no credential.",
+    },
+    Exposure {
         invariant_id: "gen_log_injection",
         vector: Vector::Network,
         prereq: Prereq::None,
