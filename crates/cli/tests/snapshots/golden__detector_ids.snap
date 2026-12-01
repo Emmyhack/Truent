@@ -82,6 +82,7 @@ expression: ids
   "evm_zero_challenge_period",
   "gen_agent_command_execution",
   "gen_agent_permissions_bypassed",
+  "gen_agent_tool_unapproved_action",
   "gen_agent_tool_unvalidated_input",
   "gen_ci_pwn_request",
   "gen_ci_script_injection",

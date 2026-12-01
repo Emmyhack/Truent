@@ -1,9 +1,9 @@
 {
  "generated_from": "truent 0.6.0",
- "total_detectors": 214,
+ "total_detectors": 215,
  "by_chain": {
   "evm": 77,
-  "general": 58,
+  "general": 59,
   "move": 22,
   "runtime": 12,
   "supply-chain": 8,
@@ -2211,6 +2211,39 @@
    "swc": [],
    "vector": "network",
    "verify": "Test: the committed settings make the agent ask before running a command outside the allow-list."
+  },
+  {
+   "attack": [
+    "T1190"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-250",
+    "CWE-862",
+    "CWE-1427"
+   ],
+   "cwe_names": [
+    "Execution with Unnecessary Privileges",
+    "Missing Authorization",
+    "Improper Neutralization of Input Used for LLM Prompting"
+   ],
+   "dasp": [],
+   "fix": "Put a person in the loop for every tool that moves money, sends messages, deletes data or deploys: `interrupt()`, `needs_approval`/`needsApproval`, an MCP elicitation, or human-in-the-loop middleware. Where possible, have the tool produce a draft the user sends.",
+   "impact": "full",
+   "interaction": "required",
+   "invariant_id": "gen_agent_tool_unapproved_action",
+   "nist_csf": [
+    "PR.AA-05",
+    "PR.PS-06"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: an injected instruction to call the tool pauses for approval and does nothing when it is declined."
   },
   {
    "attack": [

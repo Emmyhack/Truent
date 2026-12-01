@@ -244,6 +244,12 @@ expression: rows(all)
     "CRITICAL"
   ],
   [
+    "bad/email_tool.ts",
+    "gen_agent_tool_unapproved_action",
+    12,
+    "MEDIUM"
+  ],
+  [
     "bad/files.py",
     "gen_error_detail_exposed",
     38,
@@ -499,6 +505,18 @@ expression: rows(all)
     "bad/socket.go",
     "gen_websocket_no_origin_check",
     11,
+    "MEDIUM"
+  ],
+  [
+    "bad/support_agent_tools.py",
+    "gen_agent_tool_unapproved_action",
+    12,
+    "MEDIUM"
+  ],
+  [
+    "bad/support_agent_tools.py",
+    "gen_agent_tool_unapproved_action",
+    18,
     "MEDIUM"
   ],
   [
