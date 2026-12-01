@@ -615,6 +615,11 @@ pub mod cwes {
         id: 94,
         name: "Improper Control of Generation of Code ('Code Injection')",
     };
+    /// CWE-1427.
+    pub const PROMPT_INJECTION: Cwe = Cwe {
+        id: 1427,
+        name: "Improper Neutralization of Input Used for LLM Prompting",
+    };
     /// CWE-79.
     pub const XSS: Cwe = Cwe {
         id: 79,
@@ -2057,6 +2062,15 @@ static TAXONOMY: &[Taxonomy] = &[
         nist_csf: &[N::PR_AA_05],
     },
     Taxonomy {
+        invariant_id: "gen_indirect_prompt_injection",
+        cwe: &[C::PROMPT_INJECTION, C::UNTRUSTED_INPUT_IN_SECURITY_DECISION],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::EXPLOIT_PUBLIC_APPLICATION, A::DRIVE_BY],
+        nist_csf: &[N::PR_PS_06],
+    },
+    Taxonomy {
         invariant_id: "gen_insecure_file_permissions",
         cwe: &[C::INCORRECT_PERMISSION_ASSIGNMENT],
         swc: &[],
@@ -2208,6 +2222,15 @@ static TAXONOMY: &[Taxonomy] = &[
         dasp: &[],
         attack: &[A::PRIVATE_KEYS],
         nist_csf: &[N::PR_DS_01],
+    },
+    Taxonomy {
+        invariant_id: "gen_prompt_injection_system_prompt",
+        cwe: &[C::PROMPT_INJECTION],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::EXPLOIT_PUBLIC_APPLICATION],
+        nist_csf: &[N::PR_PS_06],
     },
     Taxonomy {
         invariant_id: "gen_regex_dos",

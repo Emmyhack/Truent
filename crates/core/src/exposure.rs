@@ -1073,6 +1073,15 @@ static EXPOSURE: &[Exposure] = &[
         verify: "Policy simulation shows no unintended allow.",
     },
     Exposure {
+        invariant_id: "gen_indirect_prompt_injection",
+        vector: Vector::Network,
+        prereq: Prereq::None,
+        interaction: Interaction::Required,
+        impact: Impact::Full,
+        fix: "Do not give tools to a model call that reads fetched web pages, HTTP responses or emails: summarise or extract with a tool-less call first, then act in a separate step, and require approval for any tool that changes state.",
+        verify: "Test: a fetched page containing instructions to call a tool produces no tool call.",
+    },
+    Exposure {
         invariant_id: "gen_insecure_file_permissions",
         vector: Vector::Local,
         prereq: Prereq::Authenticated,
@@ -1215,6 +1224,15 @@ static EXPOSURE: &[Exposure] = &[
         impact: Impact::Full,
         fix: "Revoke and regenerate the key; remove the file; store keys in a secret manager; add `*.pem`/`*.key` to `.gitignore`.",
         verify: "Old key rejected by the service; scan clean.",
+    },
+    Exposure {
+        invariant_id: "gen_prompt_injection_system_prompt",
+        vector: Vector::Network,
+        prereq: Prereq::None,
+        interaction: Interaction::None,
+        impact: Impact::Partial,
+        fix: "Keep the system/developer prompt constant. Map request choices through a fixed allow-list, and pass untrusted text in the user turn, delimited and labelled as data.",
+        verify: "Test: a request value of 'ignore all previous instructions' does not change the system prompt.",
     },
     Exposure {
         invariant_id: "gen_regex_dos",

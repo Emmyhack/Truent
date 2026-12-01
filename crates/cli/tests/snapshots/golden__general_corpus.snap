@@ -388,6 +388,30 @@ expression: rows(all)
     "HIGH"
   ],
   [
+    "bad/prompt_injection.py",
+    "gen_indirect_prompt_injection",
+    34,
+    "HIGH"
+  ],
+  [
+    "bad/prompt_injection.py",
+    "gen_prompt_injection_system_prompt",
+    20,
+    "HIGH"
+  ],
+  [
+    "bad/prompt_injection.ts",
+    "gen_indirect_prompt_injection",
+    22,
+    "HIGH"
+  ],
+  [
+    "bad/prompt_injection.ts",
+    "gen_prompt_injection_system_prompt",
+    11,
+    "HIGH"
+  ],
+  [
     "bad/server.go",
     "gen_command_injection",
     14,

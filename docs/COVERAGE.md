@@ -8,7 +8,7 @@ cell means no honest mapping exists — SWC, OWASP SC and DASP are contract
 registries, so repository rows leave them empty, and MITRE ATT&CK / NIST CSF
 are populated only for repository findings, where they are precise.
 
-**211 detectors.**
+**213 detectors.**
 
 ## EVM (77 detectors)
 
@@ -165,7 +165,7 @@ are populated only for repository findings, where they are precise.
 | `sor_unhandled_panic` | [CWE-703](https://cwe.mitre.org/data/definitions/703.html)<br>[CWE-754](https://cwe.mitre.org/data/definitions/754.html) |  | SC10 | DASP-5 |  |  |
 | `sor_unprotected_upgrade` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-494](https://cwe.mitre.org/data/definitions/494.html) |  | SC01 | DASP-2 |  |  |
 
-## General (any repository) (55 detectors)
+## General (any repository) (57 detectors)
 
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
@@ -190,6 +190,7 @@ are populated only for repository findings, where they are precise.
 | `gen_iac_public_storage` | [CWE-668](https://cwe.mitre.org/data/definitions/668.html)<br>[CWE-732](https://cwe.mitre.org/data/definitions/732.html) |  |  |  | [T1530](https://attack.mitre.org/techniques/T1530/) | PR.DS-01<br>PR.AA-05 |
 | `gen_iac_unencrypted_storage` | [CWE-311](https://cwe.mitre.org/data/definitions/311.html) |  |  |  | [T1530](https://attack.mitre.org/techniques/T1530/) | PR.DS-01 |
 | `gen_iac_wildcard_iam` | [CWE-732](https://cwe.mitre.org/data/definitions/732.html)<br>[CWE-284](https://cwe.mitre.org/data/definitions/284.html) |  |  |  | [T1078.004](https://attack.mitre.org/techniques/T1078/004/) | PR.AA-05 |
+| `gen_indirect_prompt_injection` | [CWE-1427](https://cwe.mitre.org/data/definitions/1427.html)<br>[CWE-807](https://cwe.mitre.org/data/definitions/807.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/)<br>[T1189](https://attack.mitre.org/techniques/T1189/) | PR.PS-06 |
 | `gen_insecure_file_permissions` | [CWE-732](https://cwe.mitre.org/data/definitions/732.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-01 |
 | `gen_insecure_randomness` | [CWE-330](https://cwe.mitre.org/data/definitions/330.html) |  |  |  | [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | PR.PS-06 |
 | `gen_insecure_temp_file` | [CWE-377](https://cwe.mitre.org/data/definitions/377.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
@@ -206,6 +207,7 @@ are populated only for repository findings, where they are precise.
 | `gen_open_redirect` | [CWE-601](https://cwe.mitre.org/data/definitions/601.html) |  |  |  | [T1189](https://attack.mitre.org/techniques/T1189/) | PR.PS-06 |
 | `gen_pipe_to_shell` | [CWE-494](https://cwe.mitre.org/data/definitions/494.html) |  |  |  | [T1105](https://attack.mitre.org/techniques/T1105/)<br>[T1195.001](https://attack.mitre.org/techniques/T1195/001/) | GV.SC-07<br>PR.PS-06 |
 | `gen_private_key_committed` | [CWE-321](https://cwe.mitre.org/data/definitions/321.html)<br>[CWE-798](https://cwe.mitre.org/data/definitions/798.html) |  |  |  | [T1552.004](https://attack.mitre.org/techniques/T1552/004/) | PR.DS-01 |
+| `gen_prompt_injection_system_prompt` | [CWE-1427](https://cwe.mitre.org/data/definitions/1427.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
 | `gen_regex_dos` | [CWE-1333](https://cwe.mitre.org/data/definitions/1333.html)<br>[CWE-400](https://cwe.mitre.org/data/definitions/400.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
 | `gen_sql_injection` | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
 | `gen_tls_verification_disabled` | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) |  |  |  | [T1557](https://attack.mitre.org/techniques/T1557/) | PR.DS-02 |
