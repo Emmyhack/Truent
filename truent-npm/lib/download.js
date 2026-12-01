@@ -6,7 +6,7 @@ const https = require("https");
 const { execFile } = require("child_process");
 const { detectPlatform, BINARY_DIR } = require("./detect-platform");
 const { verifyChecksum } = require("./verify");
-const HttpsProxyAgent = require("https-proxy-agent");
+const { proxyAgent } = require("./proxy");
 
 /**
  * Search for `binaryName` directly inside `dir` or one level down (to cover
@@ -148,12 +148,10 @@ async function downloadBinary(platformInfo, options = {}) {
  * @returns {Promise<void>}
  */
 async function downloadFile(url, destinationPath, verbose) {
+  const agent = await proxyAgent();
   return new Promise((resolve, reject) => {
     const request = (url) => {
       const client = url.startsWith("https") ? https : require("http");
-      const agent = process.env.HTTPS_PROXY || process.env.HTTP_PROXY
-        ? new HttpsProxyAgent(process.env.HTTPS_PROXY || process.env.HTTP_PROXY)
-        : undefined;
 
       const options = {
         agent,
