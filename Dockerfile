@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
  && install -m 0755 target/release/truent /usr/local/bin/truent
 
 # ── web-build ────────────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS web-build
+FROM node:26-bookworm-slim AS web-build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY web/package.json web/package-lock.json ./
@@ -50,7 +50,7 @@ RUN for i in 1 2 3 4 5; do npx prisma generate && break || { echo "prisma genera
  && npx next build
 
 # ── migrate ──────────────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS migrate
+FROM node:26-bookworm-slim AS migrate
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=web-build /app/node_modules ./node_modules
@@ -60,7 +60,7 @@ USER node
 CMD ["npx", "prisma", "migrate", "deploy"]
 
 # ── web ──────────────────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS web
+FROM node:26-bookworm-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=web-build --chown=node:node /app/.next/standalone ./
@@ -76,7 +76,7 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
 CMD ["node", "server.js"]
 
 # ── worker ───────────────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS worker
+FROM node:26-bookworm-slim AS worker
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
