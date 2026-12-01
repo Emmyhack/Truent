@@ -30,6 +30,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light')
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- must run after hydration: the server cannot know the theme, so reading it during render would mismatch
     setThemeState(readCurrent())
   }, [])
 

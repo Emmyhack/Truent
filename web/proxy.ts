@@ -2,7 +2,7 @@ import { withAuth } from 'next-auth/middleware'
 import { NextRequest } from 'next/server'
 
 export default withAuth(
-  function middleware(request: NextRequest) {
+  function proxy(request: NextRequest) {
     // This is called after the auth check
     // Add any additional logic here if needed
   },

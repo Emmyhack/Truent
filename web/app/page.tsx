@@ -298,6 +298,7 @@ export default function HomePage() {
   useEffect(() => {
     try {
       if (new URLSearchParams(window.location.search).has('callbackUrl')) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reads window.location after hydration; the server render cannot see the query string here
         setAuthTab('signin')
         setAuthOpen(true)
       }

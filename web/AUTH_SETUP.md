@@ -37,8 +37,8 @@ Sign-out ends the NextAuth session first, then Civic's, so a failed Civic round-
 never leave the dashboard session alive.
 
 Civic's routes are deliberately under `/api/civic`, not `/api/auth`, because NextAuth's
-catch-all owns `/api/auth`. Route protection stays with the NextAuth middleware
-(`web/middleware.ts`); Civic's middleware is not used.
+catch-all owns `/api/auth`. Route protection stays with the NextAuth proxy
+(`web/proxy.ts`, the Next.js 16 name for middleware); Civic's middleware is not used.
 
 ## Setup
 
@@ -106,7 +106,7 @@ const user = await getCurrentUser() // null when signed out
 
 ### Protected routes
 
-`/dashboard/*` and `/reports/*` are protected by `web/middleware.ts` (NextAuth JWT).
+`/dashboard/*` and `/reports/*` are protected by `web/proxy.ts` (NextAuth JWT).
 
 ## Endpoints
 

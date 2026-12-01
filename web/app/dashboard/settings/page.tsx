@@ -14,6 +14,7 @@ export default function SettingsPage() {
   const [email, setEmail] = useState('')
   const [apiKey, setApiKey] = useState('')
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- seeds editable fields from the session once it loads asynchronously
     setFullName(session?.user?.name || '')
     setEmail(session?.user?.email || '')
   }, [session])
