@@ -3646,6 +3646,7 @@ name = "truent-dsl-parser"
 version = "0.7.0"
 dependencies = [
  "anyhow",
+ "criterion",
  "pest",
  "pest_derive",
  "serde",

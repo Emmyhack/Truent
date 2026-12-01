@@ -1,0 +1,6 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": ["truent", "solana", "soroban", "forall"],
+  "ignorePaths": ["target/**", "Cargo.lock"]
+}
