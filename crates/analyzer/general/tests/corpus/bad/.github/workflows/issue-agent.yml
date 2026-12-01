@@ -1,0 +1,19 @@
+# EXPECT: gen_ci_unrestricted_agent
+name: issue-agent
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  agent:
+    if: contains(github.event.comment.body, '@agent')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run agent on the comment
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: claude -p "$COMMENT" --dangerously-skip-permissions

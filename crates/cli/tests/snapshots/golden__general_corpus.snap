@@ -4,6 +4,42 @@ expression: rows(all)
 ---
 [
   [
+    "bad/.claude/settings.json",
+    "gen_agent_permissions_bypassed",
+    4,
+    "HIGH"
+  ],
+  [
+    "bad/.claude/settings.json",
+    "gen_agent_permissions_bypassed",
+    5,
+    "HIGH"
+  ],
+  [
+    "bad/.claude/settings.json",
+    "gen_agent_permissions_bypassed",
+    7,
+    "HIGH"
+  ],
+  [
+    "bad/.codex/config.toml",
+    "gen_agent_permissions_bypassed",
+    5,
+    "HIGH"
+  ],
+  [
+    "bad/.codex/config.toml",
+    "gen_mcp_unpinned_server",
+    9,
+    "MEDIUM"
+  ],
+  [
+    "bad/.github/workflows/issue-agent.yml",
+    "gen_ci_unrestricted_agent",
+    19,
+    "HIGH"
+  ],
+  [
     "bad/.github/workflows/pwn.yml",
     "gen_ci_pwn_request",
     13,
@@ -25,6 +61,36 @@ expression: rows(all)
     "bad/.github/workflows/release.yml",
     "gen_ci_unsigned_release",
     14,
+    "MEDIUM"
+  ],
+  [
+    "bad/.mcp.json",
+    "gen_mcp_broad_filesystem",
+    13,
+    "HIGH"
+  ],
+  [
+    "bad/.mcp.json",
+    "gen_mcp_insecure_transport",
+    17,
+    "HIGH"
+  ],
+  [
+    "bad/.mcp.json",
+    "gen_mcp_unpinned_server",
+    8,
+    "MEDIUM"
+  ],
+  [
+    "bad/.vscode/mcp.json",
+    "gen_mcp_broad_filesystem",
+    8,
+    "HIGH"
+  ],
+  [
+    "bad/.vscode/mcp.json",
+    "gen_mcp_unpinned_server",
+    8,
     "MEDIUM"
   ],
   [

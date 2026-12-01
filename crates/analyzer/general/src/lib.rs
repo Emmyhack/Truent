@@ -8,6 +8,9 @@
 //! - **Secrets** — is a credential or private key committed?
 //! - **CI** — can a GitHub Actions workflow be hijacked by a pull request?
 //! - **Containers** — does a Dockerfile or manifest hand out root or the host?
+//! - **Agents** — does committed MCP or coding-agent configuration hand an
+//!   agent unpinned servers, the whole filesystem, cleartext transport, or
+//!   switch its approval step off?
 //! - **Code** — does Python, JS/TS, Go or shell pass attacker input to a
 //!   shell, a database, `eval`, a deserializer, or disable TLS?
 //!
@@ -16,6 +19,7 @@
 //! a finding. `tests/corpus/good` holds correct code that must produce zero
 //! findings; `tests/corpus/bad` holds real bugs that must still be caught.
 
+pub mod agent_config;
 pub mod agent_exec;
 pub mod ci_workflows;
 pub mod code_patterns;
@@ -160,7 +164,10 @@ pub fn run_all_detectors(source: &str, file_path: &str) -> Vec<Finding> {
     findings.extend(secrets::detect(source, file_path, kind));
 
     match kind {
-        FileKind::GithubWorkflow => findings.extend(ci_workflows::detect(source, file_path)),
+        FileKind::GithubWorkflow => {
+            findings.extend(ci_workflows::detect(source, file_path));
+            findings.extend(agent_config::detect_workflow(source, file_path));
+        }
         FileKind::Dockerfile => findings.extend(containers::detect_dockerfile(source, file_path)),
         FileKind::ContainerManifest => {
             findings.extend(containers::detect_manifest(source, file_path));
@@ -178,6 +185,7 @@ pub fn run_all_detectors(source: &str, file_path: &str) -> Vec<Finding> {
             findings.extend(web_security::detect(source, file_path, kind));
         }
         FileKind::Config => {
+            findings.extend(agent_config::detect_config(source, file_path));
             findings.extend(iac::detect_cloudformation(source, file_path));
             findings.extend(webconfig::detect(source, file_path, kind));
         }

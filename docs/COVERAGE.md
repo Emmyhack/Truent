@@ -8,7 +8,7 @@ cell means no honest mapping exists — SWC, OWASP SC and DASP are contract
 registries, so repository rows leave them empty, and MITRE ATT&CK / NIST CSF
 are populated only for repository findings, where they are precise.
 
-**203 detectors.**
+**211 detectors.**
 
 ## EVM (77 detectors)
 
@@ -142,11 +142,14 @@ are populated only for repository findings, where they are precise.
 | `move_unconstrained_type_argument` | [CWE-843](https://cwe.mitre.org/data/definitions/843.html)<br>[CWE-20](https://cwe.mitre.org/data/definitions/20.html) |  | SC04 |  |  |  |
 | `move_weak_randomness` | [CWE-330](https://cwe.mitre.org/data/definitions/330.html) |  | SC09 | DASP-6 |  |  |
 
-## Soroban (15 detectors)
+## Soroban (18 detectors)
 
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
+| `sor_admin_single_step_transfer` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-284](https://cwe.mitre.org/data/definitions/284.html) |  | SC01 | DASP-2 |  |  |
 | `sor_checked_arithmetic` | [CWE-190](https://cwe.mitre.org/data/definitions/190.html)<br>[CWE-191](https://cwe.mitre.org/data/definitions/191.html) |  | SC08 | DASP-3 |  |  |
+| `sor_cross_contract_call_unauthorized` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-284](https://cwe.mitre.org/data/definitions/284.html) |  | SC01 | DASP-2 |  |  |
+| `sor_event_without_version` | [CWE-778](https://cwe.mitre.org/data/definitions/778.html) |  |  |  |  |  |
 | `sor_init_guard` | [CWE-665](https://cwe.mitre.org/data/definitions/665.html)<br>[CWE-862](https://cwe.mitre.org/data/definitions/862.html) |  | SC01 | DASP-2 |  |  |
 | `sor_missing_require_auth` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-284](https://cwe.mitre.org/data/definitions/284.html) |  | SC01 | DASP-2 |  |  |
 | `sor_no_reentrancy` | [CWE-841](https://cwe.mitre.org/data/definitions/841.html)<br>[CWE-663](https://cwe.mitre.org/data/definitions/663.html) |  | SC05 | DASP-1 |  |  |
@@ -162,15 +165,17 @@ are populated only for repository findings, where they are precise.
 | `sor_unhandled_panic` | [CWE-703](https://cwe.mitre.org/data/definitions/703.html)<br>[CWE-754](https://cwe.mitre.org/data/definitions/754.html) |  | SC10 | DASP-5 |  |  |
 | `sor_unprotected_upgrade` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-494](https://cwe.mitre.org/data/definitions/494.html) |  | SC01 | DASP-2 |  |  |
 
-## General (any repository) (50 detectors)
+## General (any repository) (55 detectors)
 
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
 | `gen_agent_command_execution` | [CWE-94](https://cwe.mitre.org/data/definitions/94.html)<br>[CWE-913](https://cwe.mitre.org/data/definitions/913.html)<br>[CWE-78](https://cwe.mitre.org/data/definitions/78.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
+| `gen_agent_permissions_bypassed` | [CWE-250](https://cwe.mitre.org/data/definitions/250.html)<br>[CWE-693](https://cwe.mitre.org/data/definitions/693.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/) | PR.AA-05<br>PR.PS-01 |
 | `gen_ci_pwn_request` | [CWE-829](https://cwe.mitre.org/data/definitions/829.html)<br>[CWE-94](https://cwe.mitre.org/data/definitions/94.html) |  |  |  | [T1195.002](https://attack.mitre.org/techniques/T1195/002/)<br>[T1059](https://attack.mitre.org/techniques/T1059/) | GV.SC-07<br>PR.PS-06 |
 | `gen_ci_script_injection` | [CWE-94](https://cwe.mitre.org/data/definitions/94.html)<br>[CWE-78](https://cwe.mitre.org/data/definitions/78.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/)<br>[T1195.002](https://attack.mitre.org/techniques/T1195/002/) | PR.PS-06 |
 | `gen_ci_secret_exposed` | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) |  |  |  | [T1552](https://attack.mitre.org/techniques/T1552/) | PR.DS-01 |
 | `gen_ci_unpinned_action` | [CWE-829](https://cwe.mitre.org/data/definitions/829.html) |  |  |  | [T1195.001](https://attack.mitre.org/techniques/T1195/001/) | GV.SC-07<br>PR.PS-02 |
+| `gen_ci_unrestricted_agent` | [CWE-250](https://cwe.mitre.org/data/definitions/250.html)<br>[CWE-807](https://cwe.mitre.org/data/definitions/807.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/)<br>[T1195.002](https://attack.mitre.org/techniques/T1195/002/) | PR.AA-05<br>PR.PS-06 |
 | `gen_ci_unsigned_release` | [CWE-347](https://cwe.mitre.org/data/definitions/347.html)<br>[CWE-494](https://cwe.mitre.org/data/definitions/494.html) |  |  |  | [T1195.002](https://attack.mitre.org/techniques/T1195/002/) | GV.SC-07 |
 | `gen_code_injection` | [CWE-94](https://cwe.mitre.org/data/definitions/94.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
 | `gen_command_injection` | [CWE-78](https://cwe.mitre.org/data/definitions/78.html) |  |  |  | [T1059](https://attack.mitre.org/techniques/T1059/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
@@ -191,6 +196,9 @@ are populated only for repository findings, where they are precise.
 | `gen_log_injection` | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | DE.CM-09 |
 | `gen_log_sensitive_data` | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) |  |  |  | [T1552](https://attack.mitre.org/techniques/T1552/) | PR.DS-01 |
 | `gen_mass_assignment` | [CWE-915](https://cwe.mitre.org/data/definitions/915.html)<br>[CWE-20](https://cwe.mitre.org/data/definitions/20.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
+| `gen_mcp_broad_filesystem` | [CWE-250](https://cwe.mitre.org/data/definitions/250.html)<br>[CWE-732](https://cwe.mitre.org/data/definitions/732.html) |  |  |  | [T1552.001](https://attack.mitre.org/techniques/T1552/001/)<br>[T1552.004](https://attack.mitre.org/techniques/T1552/004/) | PR.AA-05 |
+| `gen_mcp_insecure_transport` | [CWE-311](https://cwe.mitre.org/data/definitions/311.html) |  |  |  | [T1557](https://attack.mitre.org/techniques/T1557/) | PR.DS-02 |
+| `gen_mcp_unpinned_server` | [CWE-494](https://cwe.mitre.org/data/definitions/494.html)<br>[CWE-829](https://cwe.mitre.org/data/definitions/829.html) |  |  |  | [T1195.001](https://attack.mitre.org/techniques/T1195/001/)<br>[T1195.002](https://attack.mitre.org/techniques/T1195/002/) | GV.SC-07<br>PR.PS-02 |
 | `gen_missing_rate_limit` | [CWE-307](https://cwe.mitre.org/data/definitions/307.html) |  |  |  | [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | PR.AA-03 |
 | `gen_missing_security_logging` | [CWE-778](https://cwe.mitre.org/data/definitions/778.html) |  |  |  | [T1110.002](https://attack.mitre.org/techniques/T1110/002/) | DE.CM-09 |
 | `gen_non_atomic_multi_write` | [CWE-362](https://cwe.mitre.org/data/definitions/362.html)<br>[CWE-662](https://cwe.mitre.org/data/definitions/662.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.PS-06 |
@@ -252,5 +260,4 @@ are populated only for repository findings, where they are precise.
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
 | `unauthorized_privileged_mutation` | [CWE-862](https://cwe.mitre.org/data/definitions/862.html)<br>[CWE-284](https://cwe.mitre.org/data/definitions/284.html) |  | SC01 | DASP-2 |  |  |
-
 

@@ -1,0 +1,15 @@
+{
+  // Pinned by digest, mounts only the project folder.
+  "servers": {
+    "github": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "${workspaceFolder}:/workspace",
+        "ghcr.io/github/github-mcp-server@sha256:3c6f1a3c1e2b7d0f9a8e5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e"
+      ]
+    },
+    "fetch": { "command": "uvx", "args": ["mcp-server-fetch==2025.4.7"] }
+  }
+}
