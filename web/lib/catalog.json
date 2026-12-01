@@ -1,9 +1,9 @@
 {
  "generated_from": "truent 0.6.0",
- "total_detectors": 211,
+ "total_detectors": 213,
  "by_chain": {
   "evm": 77,
-  "general": 55,
+  "general": 57,
   "move": 22,
   "runtime": 12,
   "supply-chain": 8,
@@ -2792,6 +2792,38 @@
   },
   {
    "attack": [
+    "T1190",
+    "T1189"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application",
+    "Drive-by Compromise"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-1427",
+    "CWE-807"
+   ],
+   "cwe_names": [
+    "Improper Neutralization of Input Used for LLM Prompting",
+    "Reliance on Untrusted Inputs in a Security Decision"
+   ],
+   "dasp": [],
+   "fix": "Do not give tools to a model call that reads fetched web pages, HTTP responses or emails: summarise or extract with a tool-less call first, then act in a separate step, and require approval for any tool that changes state.",
+   "impact": "full",
+   "interaction": "required",
+   "invariant_id": "gen_indirect_prompt_injection",
+   "nist_csf": [
+    "PR.PS-06"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: a fetched page containing instructions to call a tool produces no tool call."
+  },
+  {
+   "attack": [
     "T1190"
    ],
    "attack_names": [
@@ -3257,6 +3289,34 @@
    "swc": [],
    "vector": "local",
    "verify": "Old key rejected by the service; scan clean."
+  },
+  {
+   "attack": [
+    "T1190"
+   ],
+   "attack_names": [
+    "Exploit Public-Facing Application"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-1427"
+   ],
+   "cwe_names": [
+    "Improper Neutralization of Input Used for LLM Prompting"
+   ],
+   "dasp": [],
+   "fix": "Keep the system/developer prompt constant. Map request choices through a fixed allow-list, and pass untrusted text in the user turn, delimited and labelled as data.",
+   "impact": "partial",
+   "interaction": "none",
+   "invariant_id": "gen_prompt_injection_system_prompt",
+   "nist_csf": [
+    "PR.PS-06"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: a request value of 'ignore all previous instructions' does not change the system prompt."
   },
   {
    "attack": [

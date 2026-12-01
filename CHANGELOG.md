@@ -26,6 +26,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     comments or `pull_request_target` that runs a coding agent with its
     permission checks off.
   Each rule has good/bad corpus fixtures; all findings are static leads.
+- **Prompt injection tracing** (Python, JavaScript/TypeScript). A new
+  dataflow pass joins multi-line statements (message lists, triple-quoted
+  and template-literal prompts) and follows values to the model:
+  - `gen_prompt_injection_system_prompt` (high): request data or fetched
+    content placed in the system/developer instructions (`role: "system"`,
+    `system=`, `instructions=`, `SystemMessage`, `("system", …)`).
+  - `gen_indirect_prompt_injection` (high): a fetched web page, HTTP
+    response or email reaches a model call that has tools, or a model or
+    agent built with `bind_tools`, `AgentExecutor`, `Agent(…)` and similar.
+  A user's own message reaching a chat model, fetched content summarised by
+  a tool-less call, and values mapped through a constant lookup table are
+  not reported. New CWE mapping: CWE-1427.
 
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24

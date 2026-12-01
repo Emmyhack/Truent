@@ -25,6 +25,7 @@ pub mod ci_workflows;
 pub mod code_patterns;
 pub mod containers;
 pub mod iac;
+pub mod prompt_injection;
 pub mod repo;
 pub mod secrets;
 pub mod taint;
@@ -180,6 +181,7 @@ pub fn run_all_detectors(source: &str, file_path: &str) -> Vec<Finding> {
             // names the source the value came from.
             findings.extend(taint::detect(source, file_path, kind));
             findings.extend(agent_exec::detect(source, file_path, kind));
+            findings.extend(prompt_injection::detect(source, file_path, kind));
             findings.extend(code_patterns::detect(source, file_path, kind));
             findings.extend(webconfig::detect(source, file_path, kind));
             findings.extend(web_security::detect(source, file_path, kind));
