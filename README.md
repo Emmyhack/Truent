@@ -750,8 +750,8 @@ pub mystery: AccountInfo<'info>,
 | v0.3 | Multi-chain detectors and runtime fuzzing | ✅ Shipped |
 | v0.4 | Security pathways and repository-wide analysis | ✅ Shipped |
 | v0.5 | Symbolic execution and release hardening | ✅ Shipped |
-| v0.6 | General, supply-chain, runtime, and Soroban coverage | ✅ Current release |
-| v0.7 | AI-agent security: MCP config, prompt injection, tool guardrails, secret exposure, and `truent probe --agent` live testing | 🚧 On `main`, unreleased |
+| v0.6 | General, supply-chain, runtime, and Soroban coverage | ✅ Shipped |
+| v0.7 | AI-agent security: MCP config, prompt injection, tool guardrails, secret exposure, and `truent probe --agent` live testing | ✅ Current |
 | v1.0 | Stable detector and report compatibility guarantees | 🎯 Goal |
 
 ---

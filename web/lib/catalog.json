@@ -1,5 +1,5 @@
 {
- "generated_from": "truent 0.6.0",
+ "generated_from": "truent 0.7.0",
  "total_detectors": 219,
  "by_chain": {
   "evm": 77,
