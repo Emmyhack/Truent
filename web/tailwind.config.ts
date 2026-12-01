@@ -2,21 +2,14 @@ import type { Config } from 'tailwindcss'
 
 /**
  * Colour tokens are CSS variables so light and dark mode swap them at
- * runtime. Tailwind cannot apply an opacity modifier (`bg-acc/15`,
- * `text-sec/70`) to a bare `var()`, so each token is a function that emits
- * `color-mix()` when a modifier is present and the plain variable otherwise.
+ * runtime. Tailwind 4 applies opacity modifiers (`bg-acc/15`, `text-sec/70`)
+ * to a `var()` colour itself, via `color-mix()`, so each token is just the
+ * variable.
  */
 function token(map: Record<string, string>): Record<string, string> {
-  const out: Record<string, (opts: { opacityValue?: string }) => string> = {}
-  for (const [name, variable] of Object.entries(map)) {
-    out[name] = ({ opacityValue }) =>
-      opacityValue === undefined || opacityValue === '1'
-        ? `var(--${variable})`
-        : `color-mix(in srgb, var(--${variable}) calc(${opacityValue} * 100%), transparent)`
-  }
-  // Tailwind resolves function values at build time; its Config type only
-  // declares the string form.
-  return out as unknown as Record<string, string>
+  return Object.fromEntries(
+    Object.entries(map).map(([name, variable]) => [name, `var(--${variable})`])
+  )
 }
 
 const config: Config = {
