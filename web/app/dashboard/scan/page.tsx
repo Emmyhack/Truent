@@ -118,7 +118,7 @@ export default function ScanPage() {
         id={id}
         value={language}
         onChange={(e) => setLanguage(e.target.value as LanguageId)}
-        className="w-full px-4 py-2 bg-surface-2 text-text rounded-lg border border-hair focus:outline-none focus:border-brand"
+        className="w-full px-4 py-2 bg-surface-2 text-text rounded-lg border border-hair focus:outline-hidden focus:border-brand"
       >
         {groups.map((g) => (
           <optgroup key={g} label={g}>
@@ -147,7 +147,7 @@ export default function ScanPage() {
     <AppShell currentPage="dashboard" onNewScan={resetForm}>
       <div className="max-w-6xl mx-auto p-6 space-y-8">
         <div className="space-y-3">
-          <h1 className="text-4xl font-[700] text-text font-display">Security analyzer</h1>
+          <h1 className="text-4xl font-bold text-text font-display">Security analyzer</h1>
           <p className="text-body-lg text-sec max-w-2xl">
             Submit a contract, a source file or an infrastructure file. The engine runs every applicable detector and returns
             findings that are either a <span className="text-text">lead</span> (a traced pattern or dataflow) or{' '}
@@ -156,7 +156,7 @@ export default function ScanPage() {
         </div>
 
         <div className="bg-panel border border-hair rounded-lg p-6">
-          <h2 className="text-lg font-[600] text-text mb-4">Submission</h2>
+          <h2 className="text-lg font-semibold text-text mb-4">Submission</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(
               [
@@ -170,7 +170,7 @@ export default function ScanPage() {
                 className={`p-4 rounded-lg border-2 text-left transition ${method === id ? 'border-brand bg-brand/10' : 'border-hair hover:border-brand'}`}
               >
                 <Icon className="w-7 h-7 text-acc-text mb-2" />
-                <h3 className="font-[600] text-text mb-1">{title}</h3>
+                <h3 className="font-semibold text-text mb-1">{title}</h3>
                 <p className="text-sm text-sec">{desc}</p>
               </button>
             ))}
@@ -187,7 +187,7 @@ export default function ScanPage() {
         <div className="bg-panel border border-hair rounded-lg p-6 space-y-4">
           {formError && (
             <div className="flex items-center gap-2 p-3 bg-critical-bg border border-critical-border rounded-lg">
-              <AlertCircle size={16} className="text-critical flex-shrink-0" />
+              <AlertCircle size={16} className="text-critical shrink-0" />
               <span className="text-sm text-critical">{formError}</span>
             </div>
           )}
@@ -202,7 +202,7 @@ export default function ScanPage() {
               onChange={(e) => setProjectName(e.target.value)}
               maxLength={120}
               placeholder="vault-v2"
-              className="w-full px-4 py-2 bg-surface-2 text-text placeholder-on-surface-variant rounded-lg border border-hair focus:outline-none focus:border-brand"
+              className="w-full px-4 py-2 bg-surface-2 text-text placeholder-on-surface-variant rounded-lg border border-hair focus:outline-hidden focus:border-brand"
             />
           </div>
 
@@ -218,7 +218,7 @@ export default function ScanPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder={`Paste ${lang.label} here…`}
-                  className="w-full h-96 px-4 py-3 bg-surface-2 text-text placeholder-on-surface-variant rounded-lg border border-hair focus:outline-none focus:border-brand font-mono text-sm resize-none"
+                  className="w-full h-96 px-4 py-3 bg-surface-2 text-text placeholder-on-surface-variant rounded-lg border border-hair focus:outline-hidden focus:border-brand font-mono text-sm resize-none"
                   maxLength={MAX_CHARS}
                   spellCheck={false}
                 />
@@ -260,7 +260,7 @@ export default function ScanPage() {
         {result && (
           <div className="bg-panel border border-hair rounded-lg p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-[700] text-text font-display">Results</h2>
+              <h2 className="text-2xl font-bold text-text font-display">Results</h2>
               <div className="flex items-center gap-3 text-xs text-sec font-mono">
                 {result.durationMs ? <span>{(result.durationMs / 1000).toFixed(1)}s</span> : null}
                 <Link href={`/reports/${result.id}`} className="text-acc-text">
@@ -279,7 +279,7 @@ export default function ScanPage() {
                 ['LIKELY', counts.likely, 'text-critical'],
               ].map(([label, n, color]) => (
                 <div key={label as string} className="bg-panel p-4 text-center">
-                  <div className={`text-3xl font-[700] ${color}`}>{n as number}</div>
+                  <div className={`text-3xl font-bold ${color}`}>{n as number}</div>
                   <div className="text-[10px] font-mono tracking-[0.12em] text-sec mt-1">{label as string}</div>
                 </div>
               ))}
@@ -292,14 +292,14 @@ export default function ScanPage() {
                     <SeverityBadge level={(['critical', 'high', 'medium', 'low'].includes(f.severity) ? f.severity : 'low') as any} />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-[600] text-text">{f.title}</h4>
+                        <h4 className="font-semibold text-text">{f.title}</h4>
                         <EvidenceBadge evidence={f.evidence} />
                         <ExploitabilityBadge level={f.exploitability} />
                       </div>
                       <p className="text-sm text-sec mt-1">{f.description}</p>
                       {f.location && <p className="text-xs text-sec mt-2 font-mono">{f.location}</p>}
                       <p className="text-xs text-text mt-2">
-                        <span className="text-acc-text font-[600]">Fix · </span>
+                        <span className="text-acc-text font-semibold">Fix · </span>
                         {f.fix || f.recommendation}
                       </p>
                     </div>
@@ -309,7 +309,7 @@ export default function ScanPage() {
             ) : (
               <div className="text-center py-8">
                 <Check className="w-12 h-12 text-low mx-auto mb-3" />
-                <p className="text-text font-[600]">No findings.</p>
+                <p className="text-text font-semibold">No findings.</p>
                 <p className="text-sec text-sm mt-1">Every applicable detector ran and reported nothing.</p>
               </div>
             )}
@@ -336,7 +336,7 @@ export default function ScanPage() {
           ].map((feature) => (
             <div key={feature.title} className="bg-panel border border-hair rounded-lg p-4">
               {feature.icon}
-              <h3 className="font-[600] text-text mt-3 mb-1">{feature.title}</h3>
+              <h3 className="font-semibold text-text mt-3 mb-1">{feature.title}</h3>
               <p className="text-sm text-sec">{feature.description}</p>
             </div>
           ))}

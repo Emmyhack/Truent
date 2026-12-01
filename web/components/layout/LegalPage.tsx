@@ -34,7 +34,7 @@ export function LegalPage({ title, updated, sections, contact, omitFooterLink }:
         <h1 className="m-0 mt-6 text-[clamp(34px,5vw,52px)] font-normal tracking-[-0.03em] text-text">
           {title}
         </h1>
-        <p className="mb-[52px] mt-3.5 font-mono text-[11.5px] tracking-[0.1em] text-sec">
+        <p className="mb-[52px] mt-3.5 font-mono text-[11.5px] tracking-widest text-sec">
           LAST UPDATED: {updated}
         </p>
 
@@ -55,7 +55,7 @@ export function LegalPage({ title, updated, sections, contact, omitFooterLink }:
                 <div className="mt-4 flex flex-col gap-[9px]">
                   {s.items.map((item) => (
                     <div key={item} className="flex gap-3 text-[13px] leading-[1.7] text-sec">
-                      <span className="flex-shrink-0 text-acc-text">·</span>
+                      <span className="shrink-0 text-acc-text">·</span>
                       {item}
                     </div>
                   ))}

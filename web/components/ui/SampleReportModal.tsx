@@ -45,7 +45,7 @@ export function SampleReportModal({ isOpen, onClose }: SampleReportModalProps) {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-label-sm text-sec mb-2">SAMPLE AUDIT</p>
-                <h3 className="font-display text-2xl font-[600] text-text">
+                <h3 className="font-display text-2xl font-semibold text-text">
                   VaultToken ERC-4626
                 </h3>
               </div>
@@ -59,26 +59,26 @@ export function SampleReportModal({ isOpen, onClose }: SampleReportModalProps) {
           {/* Severity Grid */}
           <div className="grid grid-cols-4 gap-2 bg-panel rounded-lg p-4">
             <div className="text-center">
-              <div className="font-display text-3xl font-[600] text-critical mb-1">3</div>
+              <div className="font-display text-3xl font-semibold text-critical mb-1">3</div>
               <div className="text-label-sm text-sec">CRITICAL</div>
             </div>
             <div className="text-center">
-              <div className="font-display text-3xl font-[600] text-high mb-1">5</div>
+              <div className="font-display text-3xl font-semibold text-high mb-1">5</div>
               <div className="text-label-sm text-sec">HIGH</div>
             </div>
             <div className="text-center">
-              <div className="font-display text-3xl font-[600] text-medium mb-1">8</div>
+              <div className="font-display text-3xl font-semibold text-medium mb-1">8</div>
               <div className="text-label-sm text-sec">MEDIUM</div>
             </div>
             <div className="text-center">
-              <div className="font-display text-3xl font-[600] text-low mb-1">12</div>
+              <div className="font-display text-3xl font-semibold text-low mb-1">12</div>
               <div className="text-label-sm text-sec">LOW</div>
             </div>
           </div>
 
           {/* Key Findings */}
           <div>
-            <h4 className="font-display text-lg font-[600] text-text mb-3">Key Findings</h4>
+            <h4 className="font-display text-lg font-semibold text-text mb-3">Key Findings</h4>
             <div className="space-y-3">
               {[
                 {
@@ -98,11 +98,11 @@ export function SampleReportModal({ isOpen, onClose }: SampleReportModalProps) {
                 },
               ].map((finding, idx) => (
                 <div key={idx} className="flex gap-3 p-3 bg-panel rounded-lg">
-                  <div className="flex-shrink-0 pt-1">
+                  <div className="shrink-0 pt-1">
                     <SeverityBadge level={finding.severity as any} />
                   </div>
                   <div>
-                    <h5 className="font-[600] text-text mb-1">{finding.title}</h5>
+                    <h5 className="font-semibold text-text mb-1">{finding.title}</h5>
                     <p className="text-sm text-sec">{finding.description}</p>
                   </div>
                 </div>
@@ -112,18 +112,18 @@ export function SampleReportModal({ isOpen, onClose }: SampleReportModalProps) {
 
           {/* Recommendations */}
           <div>
-            <h4 className="font-display text-lg font-[600] text-text mb-3">Recommendations</h4>
+            <h4 className="font-display text-lg font-semibold text-text mb-3">Recommendations</h4>
             <div className="space-y-2 text-sm text-sec">
               <div className="flex gap-2">
-                <Check size={16} className="text-acc-text flex-shrink-0 mt-0.5" />
+                <Check size={16} className="text-acc-text shrink-0 mt-0.5" />
                 <p>Use Checks-Effects-Interactions pattern to prevent reentrancy</p>
               </div>
               <div className="flex gap-2">
-                <Check size={16} className="text-acc-text flex-shrink-0 mt-0.5" />
+                <Check size={16} className="text-acc-text shrink-0 mt-0.5" />
                 <p>Implement OpenZeppelin&apos;s ReentrancyGuard for additional protection</p>
               </div>
               <div className="flex gap-2">
-                <Check size={16} className="text-acc-text flex-shrink-0 mt-0.5" />
+                <Check size={16} className="text-acc-text shrink-0 mt-0.5" />
                 <p>Add require() statements to validate all external call return values</p>
               </div>
             </div>
@@ -131,23 +131,23 @@ export function SampleReportModal({ isOpen, onClose }: SampleReportModalProps) {
 
           {/* Scan Details */}
           <div className="bg-panel rounded-lg p-4">
-            <h4 className="text-sm font-[600] text-text mb-3">Scan Details</h4>
+            <h4 className="text-sm font-semibold text-text mb-3">Scan Details</h4>
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-sec">Lines Analyzed</span>
-                <p className="font-[600] text-text">2,847</p>
+                <p className="font-semibold text-text">2,847</p>
               </div>
               <div>
                 <span className="text-sec">Functions Checked</span>
-                <p className="font-[600] text-text">34</p>
+                <p className="font-semibold text-text">34</p>
               </div>
               <div>
                 <span className="text-sec">Invariants Applied</span>
-                <p className="font-[600] text-text">174</p>
+                <p className="font-semibold text-text">174</p>
               </div>
               <div>
                 <span className="text-sec">Scan Duration</span>
-                <p className="font-[600] text-text">12.3 seconds</p>
+                <p className="font-semibold text-text">12.3 seconds</p>
               </div>
             </div>
           </div>

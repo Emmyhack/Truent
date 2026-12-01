@@ -29,7 +29,7 @@ const nextSteps = [
 ]
 
 const fieldClass =
-  'w-full rounded-xl border border-hair bg-surface-2 px-4 py-3 font-[inherit] text-[13.5px] text-text outline-none transition-colors placeholder:text-sec/60 focus:border-acc-text/50'
+  'w-full rounded-xl border border-hair bg-surface-2 px-4 py-3 font-[inherit] text-[13.5px] text-text outline-hidden transition-colors placeholder:text-sec/60 focus:border-acc-text/50'
 
 const labelClass = 'mb-2 block text-[12.5px] font-medium text-text'
 
@@ -79,7 +79,7 @@ export default function ContactPage() {
         <div className="flex flex-col gap-[26px]">
           {channels.map((c) => (
             <div key={c.label} className="flex gap-3.5">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-acc-text/20 bg-acc-text/[0.08] text-[15px]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-acc-text/20 bg-acc-text/8 text-[15px]">
                 {c.icon}
               </span>
               <div>
@@ -99,7 +99,7 @@ export default function ContactPage() {
 
           <div className="relative mt-2 overflow-hidden rounded-2xl border border-hair bg-surface-2 p-6">
             <div className="pointer-events-none absolute -bottom-1.5 -right-2.5 opacity-[0.14]">
-              <AsciiLogo className="text-[4.4px] !leading-[1.08]" />
+              <AsciiLogo className="text-[4.4px] leading-[1.08]!" />
             </div>
             <div className="relative mb-4 font-mono text-[9.5px] uppercase tracking-[0.16em] text-sec">
               What happens next
@@ -107,7 +107,7 @@ export default function ContactPage() {
             <div className="flex flex-col gap-3">
               {nextSteps.map((s, i) => (
                 <div key={s} className="flex gap-3 text-[13px] leading-[1.6] text-sec">
-                  <span className="flex-shrink-0 font-mono text-acc-text">0{i + 1}</span>
+                  <span className="shrink-0 font-mono text-acc-text">0{i + 1}</span>
                   {s}
                 </div>
               ))}
@@ -118,7 +118,7 @@ export default function ContactPage() {
         {/* ─── Form ─── */}
         <div>
           {submitted ? (
-            <div className="flex flex-col items-center rounded-[20px] border border-acc-text/[0.22] bg-acc-text/[0.04] px-10 py-[76px] text-center">
+            <div className="flex flex-col items-center rounded-[20px] border border-acc-text/22 bg-acc-text/4 px-10 py-[76px] text-center">
               <div className="mb-[22px] flex h-[62px] w-[62px] items-center justify-center rounded-full border border-acc-text/30 bg-acc-text/10 text-[26px] text-acc-text">
                 ✓
               </div>
@@ -164,7 +164,7 @@ export default function ContactPage() {
                         onClick={() => setForm((f) => ({ ...f, reason: r }))}
                         className={`rounded-full border px-3.5 py-2 text-[12px] transition-colors ${
                           active
-                            ? 'border-acc-text/50 bg-acc-text/[0.08] text-acc-text'
+                            ? 'border-acc-text/50 bg-acc-text/8 text-acc-text'
                             : 'border-hair text-sec hover:text-text'
                         }`}
                       >

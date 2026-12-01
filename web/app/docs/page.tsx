@@ -117,7 +117,7 @@ function Overview({ go }: { go: (p: PageId) => void }) {
   const inner = (c: (typeof cards)[number]) => (
     <>
       <div className="flex items-center justify-between">
-        <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-acc-text/20 bg-acc-text/[0.08] text-[16px]">{c.icon}</span>
+        <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-acc-text/20 bg-acc-text/8 text-[16px]">{c.icon}</span>
         {c.badge && <span className="rounded-[5px] border border-acc-text/25 bg-acc-text/10 px-2 py-[3px] font-mono text-[9.5px] tracking-[0.12em] text-acc-text">CORE</span>}
       </div>
       <div>
@@ -127,7 +127,7 @@ function Overview({ go }: { go: (p: PageId) => void }) {
       <span className="mt-auto text-[12px] font-semibold text-acc-text">{c.cta} →</span>
     </>
   )
-  const cardClass = 'flex flex-col gap-3 rounded-2xl border border-hair bg-surface-2 p-6 text-left transition-all duration-200 hover:-translate-y-[3px] hover:border-acc-text/[0.35]'
+  const cardClass = 'flex flex-col gap-3 rounded-2xl border border-hair bg-surface-2 p-6 text-left transition-all duration-200 hover:translate-y-[-3px] hover:border-acc-text/35'
 
   return (
     <article>
@@ -209,7 +209,7 @@ function Overview({ go }: { go: (p: PageId) => void }) {
         )}
       </div>
 
-      <div className="mt-11 rounded-2xl border border-acc-text/20 bg-acc-text/[0.04] p-[26px]">
+      <div className="mt-11 rounded-2xl border border-acc-text/20 bg-acc-text/4 p-[26px]">
         <h3 className="m-0 mb-[18px] text-[16px] font-medium text-text">What Truent will not do</h3>
         <div className="flex flex-col gap-3">
           {[
@@ -218,7 +218,7 @@ function Overview({ go }: { go: (p: PageId) => void }) {
             <>Call a static inference proven. Only the probe and symbolic execution produce proven findings; everything else is a lead.</>,
           ].map((tip, i) => (
             <div key={i} className="flex gap-3 text-[13px] leading-[1.6] text-sec">
-              <span className="flex-shrink-0 font-mono text-acc-text">0{i + 1}</span>
+              <span className="shrink-0 font-mono text-acc-text">0{i + 1}</span>
               <span>{tip}</span>
             </div>
           ))}
@@ -410,7 +410,7 @@ function Honesty() {
             but a static inference: it has not been demonstrated by execution.
           </p>
         </div>
-        <div className="rounded-[14px] border border-acc-text/25 bg-acc-text/[0.05] p-6">
+        <div className="rounded-[14px] border border-acc-text/25 bg-acc-text/5 p-6">
           <div className="mb-2 font-mono text-[10px] tracking-[0.16em] text-acc-text">PROVEN</div>
           <p className="m-0 text-[13px] leading-[1.7] text-sec">
             A concrete witness exists: the probe observed it on the wire (an expired certificate, a served <Code>/.env</Code>), or a symbolic executor produced an input that violates the
@@ -659,7 +659,7 @@ export default function DocsPage() {
       <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-6 pt-14 md:grid-cols-[210px_1fr]">
         <aside className="md:sticky md:top-24">
           <div className="mb-[18px] hidden overflow-hidden opacity-30 md:block">
-            <AsciiLogo className="text-[3.2px] !leading-[1.08]" />
+            <AsciiLogo className="text-[3.2px] leading-[1.08]!" />
           </div>
           <div className="mb-3.5 font-mono text-[10px] uppercase tracking-[0.18em] text-sec">Documentation</div>
           <nav className="flex flex-row flex-wrap gap-0.5 md:flex-col">
@@ -668,7 +668,7 @@ export default function DocsPage() {
                 key={p.id}
                 onClick={() => go(p.id)}
                 aria-current={page === p.id ? 'page' : undefined}
-                className={`rounded-[9px] border-l-2 px-3 py-[9px] text-left text-[13px] transition-colors ${page === p.id ? 'border-acc-text bg-acc-text/[0.09] font-medium text-text' : 'border-transparent text-sec hover:text-text'}`}
+                className={`rounded-[9px] border-l-2 px-3 py-[9px] text-left text-[13px] transition-colors ${page === p.id ? 'border-acc-text bg-acc-text/9 font-medium text-text' : 'border-transparent text-sec hover:text-text'}`}
               >
                 {p.label}
               </button>

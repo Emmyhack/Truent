@@ -33,7 +33,7 @@ export function UsageMeter({ className, refreshKey, detailed = false }: { classN
   const pack = PRODUCTS.scan_pack_25
 
   return (
-    <div className={clsx('rounded-[18px] border border-hair bg-surface-2 px-5 py-4', className)}>
+    <div className={clsx('rounded-card border border-hair bg-surface-2 px-5 py-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-acc-text">{source}</div>
