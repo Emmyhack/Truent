@@ -452,13 +452,16 @@ function Honesty() {
   )
 }
 
-function DashboardApi() {
-  const Verb = ({ method, path }: { method: 'POST' | 'GET' | 'PATCH'; path: string }) => (
+function Verb({ method, path }: { method: 'POST' | 'GET' | 'PATCH'; path: string }) {
+  return (
     <h2 className="mb-3.5 mt-[52px] text-[22px] font-normal tracking-[-0.02em] text-text">
       <span className={`align-middle rounded-[5px] border px-[9px] py-1 font-mono text-[12px] ${method === 'GET' ? 'border-hair-strong bg-panel text-text' : 'border-acc-text/25 bg-acc-text/10 text-acc-text'}`}>{method}</span>
       <span className="ml-3 font-mono text-[19px]">{path}</span>
     </h2>
   )
+}
+
+function DashboardApi() {
   return (
     <article>
       <H1>Dashboard API</H1>

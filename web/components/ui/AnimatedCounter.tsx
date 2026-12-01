@@ -28,6 +28,7 @@ export function AnimatedCounter({
     // Counting up is decorative; honour a reduced-motion preference by simply
     // presenting the figure.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- matchMedia exists only in the browser, so this cannot be decided during the server render
       setCount(value)
       return
     }
