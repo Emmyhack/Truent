@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **AI-agent and MCP configuration scanning** (`--chain general`). Five rules
+  read the agent configuration teams commit: `.mcp.json`, `.cursor/mcp.json`,
+  `.vscode/mcp.json`, `claude_desktop_config.json`, `.claude/settings*.json`,
+  `.codex/config.toml` and GitHub workflows (JSON-with-comments is accepted).
+  - `gen_mcp_unpinned_server` (medium): an MCP server launched by `npx`,
+    `bunx`, `pnpm`/`yarn dlx`, `uvx`, `pipx run` or `docker run` without an
+    exact version or image digest.
+  - `gen_mcp_broad_filesystem` (high): a filesystem server or container
+    mount rooted at `/`, a home directory or a drive root.
+  - `gen_mcp_insecure_transport` (high): a remote MCP server over plain
+    `http://`; loopback addresses are not reported.
+  - `gen_agent_permissions_bypassed` (high): committed `bypassPermissions`,
+    an unrestricted `Bash` allow rule, `enableAllProjectMcpServers`, or Codex
+    `danger-full-access`.
+  - `gen_ci_unrestricted_agent` (high): a workflow triggered by issues,
+    comments or `pull_request_target` that runs a coding agent with its
+    permission checks off.
+  Each rule has good/bad corpus fixtures; all findings are static leads.
+
 ### Fixed
 - **Website on Next.js 15.5.27 and React 19.** `next@14.2.35` carried 24
   advisories, two of them critical remote-code-execution issues

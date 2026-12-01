@@ -1853,6 +1853,15 @@ static TAXONOMY: &[Taxonomy] = &[
         nist_csf: &[N::PR_PS_06],
     },
     Taxonomy {
+        invariant_id: "gen_agent_permissions_bypassed",
+        cwe: &[C::UNNECESSARY_PRIVILEGES, C::PROTECTION_MECHANISM_FAILURE],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::COMMAND_AND_SCRIPTING],
+        nist_csf: &[N::PR_AA_05, N::PR_PS_01],
+    },
+    Taxonomy {
         invariant_id: "gen_ci_pwn_request",
         cwe: &[C::UNTRUSTED_FUNCTIONALITY_INCLUSION, C::CODE_INJECTION],
         swc: &[],
@@ -1893,6 +1902,21 @@ static TAXONOMY: &[Taxonomy] = &[
         dasp: &[],
         attack: &[A::COMPROMISE_DEPENDENCIES],
         nist_csf: &[N::GV_SC_07, N::PR_PS_02],
+    },
+    Taxonomy {
+        invariant_id: "gen_ci_unrestricted_agent",
+        cwe: &[
+            C::UNNECESSARY_PRIVILEGES,
+            C::UNTRUSTED_INPUT_IN_SECURITY_DECISION,
+        ],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[
+            A::COMMAND_AND_SCRIPTING,
+            A::COMPROMISE_SOFTWARE_SUPPLY_CHAIN,
+        ],
+        nist_csf: &[N::PR_AA_05, N::PR_PS_06],
     },
     Taxonomy {
         invariant_id: "gen_ci_unsigned_release",
@@ -2085,6 +2109,42 @@ static TAXONOMY: &[Taxonomy] = &[
         dasp: &[],
         attack: &[A::EXPLOIT_PUBLIC_APPLICATION],
         nist_csf: &[N::PR_PS_06],
+    },
+    Taxonomy {
+        invariant_id: "gen_mcp_broad_filesystem",
+        cwe: &[
+            C::UNNECESSARY_PRIVILEGES,
+            C::INCORRECT_PERMISSION_ASSIGNMENT,
+        ],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::CREDENTIALS_IN_FILES, A::PRIVATE_KEYS],
+        nist_csf: &[N::PR_AA_05],
+    },
+    Taxonomy {
+        invariant_id: "gen_mcp_insecure_transport",
+        cwe: &[C::MISSING_ENCRYPTION],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[A::ADVERSARY_IN_THE_MIDDLE],
+        nist_csf: &[N::PR_DS_02],
+    },
+    Taxonomy {
+        invariant_id: "gen_mcp_unpinned_server",
+        cwe: &[
+            C::CODE_WITHOUT_INTEGRITY_CHECK,
+            C::UNTRUSTED_FUNCTIONALITY_INCLUSION,
+        ],
+        swc: &[],
+        owasp_sc: &[],
+        dasp: &[],
+        attack: &[
+            A::COMPROMISE_DEPENDENCIES,
+            A::COMPROMISE_SOFTWARE_SUPPLY_CHAIN,
+        ],
+        nist_csf: &[N::GV_SC_07, N::PR_PS_02],
     },
     Taxonomy {
         invariant_id: "gen_missing_rate_limit",

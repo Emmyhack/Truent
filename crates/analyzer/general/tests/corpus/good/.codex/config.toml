@@ -1,0 +1,7 @@
+model = "gpt-5"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[mcp_servers.fetch]
+command = "uvx"
+args = ["mcp-server-fetch==2025.4.7"]

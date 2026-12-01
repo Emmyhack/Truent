@@ -1,0 +1,11 @@
+// EXPECT: gen_mcp_unpinned_server
+// EXPECT: gen_mcp_broad_filesystem
+{
+  "servers": {
+    "github": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-v", "/home/dev:/workspace", "ghcr.io/github/github-mcp-server"],
+    },
+  },
+}

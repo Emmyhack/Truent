@@ -17,5 +17,7 @@ readme = "README.md"
 truent-core.workspace = true
 regex.workspace = true
 lazy_static.workspace = true
+serde_json.workspace = true
+toml.workspace = true
 
 [dev-dependencies]

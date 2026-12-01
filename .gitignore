@@ -55,3 +55,6 @@ __pycache__/
 # Probe scope allow-list (per-user; the committed example documents the format)
 .truent-scope
 !.truent-scope.example
+
+# Agent-config test fixtures live under .vscode/ on purpose.
+!crates/analyzer/general/tests/corpus/*/.vscode/

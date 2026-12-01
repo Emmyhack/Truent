@@ -3369,6 +3369,8 @@ version = "0.6.0"
 dependencies = [
  "lazy_static",
  "regex",
+ "serde_json",
+ "toml",
  "truent-core",
 ]
 

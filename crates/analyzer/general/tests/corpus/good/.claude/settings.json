@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(npm test:*)", "Bash(git status)", "Read"],
+    "deny": ["Read(./.env)"]
+  },
+  "enabledMcpjsonServers": ["github"]
+}

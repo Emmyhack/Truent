@@ -1,14 +1,14 @@
 {
  "generated_from": "truent 0.6.0",
- "total_detectors": 203,
+ "total_detectors": 211,
  "by_chain": {
   "evm": 77,
-  "general": 50,
+  "general": 55,
   "move": 22,
   "runtime": 12,
   "supply-chain": 8,
   "solana": 18,
-  "soroban": 15,
+  "soroban": 18,
   "chain-agnostic": 1
  },
  "detectors": [
@@ -2183,6 +2183,37 @@
   },
   {
    "attack": [
+    "T1059"
+   ],
+   "attack_names": [
+    "Command and Scripting Interpreter"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-250",
+    "CWE-693"
+   ],
+   "cwe_names": [
+    "Execution with Unnecessary Privileges",
+    "Protection Mechanism Failure"
+   ],
+   "dasp": [],
+   "fix": "Remove `bypassPermissions`, unrestricted `Bash` allow rules, `enableAllProjectMcpServers` and Codex `danger-full-access` from committed settings; allow specific commands and keep approval on for the rest.",
+   "impact": "full",
+   "interaction": "required",
+   "invariant_id": "gen_agent_permissions_bypassed",
+   "nist_csf": [
+    "PR.AA-05",
+    "PR.PS-01"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: the committed settings make the agent ask before running a command outside the allow-list."
+  },
+  {
+   "attack": [
     "T1195.002",
     "T1059"
    ],
@@ -2302,6 +2333,39 @@
    "swc": [],
    "vector": "network",
    "verify": "`truent harden` dependabot config present; scan clean."
+  },
+  {
+   "attack": [
+    "T1059",
+    "T1195.002"
+   ],
+   "attack_names": [
+    "Command and Scripting Interpreter",
+    "Supply Chain Compromise: Compromise Software Supply Chain"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-250",
+    "CWE-807"
+   ],
+   "cwe_names": [
+    "Execution with Unnecessary Privileges",
+    "Reliance on Untrusted Inputs in a Security Decision"
+   ],
+   "dasp": [],
+   "fix": "Do not run a coding agent with permission checks off on issue, comment or fork-PR events; give it an explicit tool allow-list, a read-only token and no secrets, or gate the job behind a maintainer label.",
+   "impact": "full",
+   "interaction": "none",
+   "invariant_id": "gen_ci_unrestricted_agent",
+   "nist_csf": [
+    "PR.AA-05",
+    "PR.PS-06"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: an issue whose body asks the agent to read secrets or push code produces no such action."
   },
   {
    "attack": [
@@ -2895,6 +2959,99 @@
    "swc": [],
    "vector": "network",
    "verify": "Test: a request setting `role`/`is_admin`/`balance` leaves them unchanged."
+  },
+  {
+   "attack": [
+    "T1552.001",
+    "T1552.004"
+   ],
+   "attack_names": [
+    "Unsecured Credentials: Credentials In Files",
+    "Unsecured Credentials: Private Keys"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-250",
+    "CWE-732"
+   ],
+   "cwe_names": [
+    "Execution with Unnecessary Privileges",
+    "Incorrect Permission Assignment for Critical Resource"
+   ],
+   "dasp": [],
+   "fix": "Scope filesystem MCP servers and container mounts to the project folder the agent needs, never `/`, a home directory or a drive root.",
+   "impact": "full",
+   "interaction": "required",
+   "invariant_id": "gen_mcp_broad_filesystem",
+   "nist_csf": [
+    "PR.AA-05"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: the agent cannot read a file outside the project folder, such as `~/.ssh`."
+  },
+  {
+   "attack": [
+    "T1557"
+   ],
+   "attack_names": [
+    "Adversary-in-the-Middle"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-311"
+   ],
+   "cwe_names": [
+    "Missing Encryption of Sensitive Data"
+   ],
+   "dasp": [],
+   "fix": "Reach remote MCP servers over `https://` only; plain `http://` is acceptable for loopback addresses alone.",
+   "impact": "partial",
+   "interaction": "none",
+   "invariant_id": "gen_mcp_insecure_transport",
+   "nist_csf": [
+    "PR.DS-02"
+   ],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "adjacent",
+   "verify": "Every remote MCP URL in committed config starts with `https://`; scan clean."
+  },
+  {
+   "attack": [
+    "T1195.001",
+    "T1195.002"
+   ],
+   "attack_names": [
+    "Supply Chain Compromise: Compromise Software Dependencies and Development Tools",
+    "Supply Chain Compromise: Compromise Software Supply Chain"
+   ],
+   "chain": "general",
+   "cwe": [
+    "CWE-494",
+    "CWE-829"
+   ],
+   "cwe_names": [
+    "Download of Code Without Integrity Check",
+    "Inclusion of Functionality from Untrusted Control Sphere"
+   ],
+   "dasp": [],
+   "fix": "Pin every MCP server to an exact version (`name@1.2.3`, `name==1.2.3`, or an image `@sha256:` digest) and update it through review.",
+   "impact": "full",
+   "interaction": "none",
+   "invariant_id": "gen_mcp_unpinned_server",
+   "nist_csf": [
+    "GV.SC-07",
+    "PR.PS-02"
+   ],
+   "owasp_sc": [],
+   "prereq": "privileged",
+   "swc": [],
+   "vector": "network",
+   "verify": "Every launcher argument in committed MCP config names an exact version; scan clean."
   },
   {
    "attack": [
@@ -5265,6 +5422,34 @@
    "attack_names": [],
    "chain": "soroban",
    "cwe": [
+    "CWE-862",
+    "CWE-284"
+   ],
+   "cwe_names": [
+    "Missing Authorization",
+    "Improper Access Control"
+   ],
+   "dasp": [
+    "DASP-2"
+   ],
+   "fix": "Implement a two-step ownership transfer pattern (propose_admin and accept_admin) rather than a single-step setter.",
+   "impact": "full",
+   "interaction": "none",
+   "invariant_id": "sor_admin_single_step_transfer",
+   "nist_csf": [],
+   "owasp_sc": [
+    "SC01"
+   ],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: single-step setter is replaced with pending propose and accept flow."
+  },
+  {
+   "attack": [],
+   "attack_names": [],
+   "chain": "soroban",
+   "cwe": [
     "CWE-190",
     "CWE-191"
    ],
@@ -5287,6 +5472,56 @@
    "swc": [],
    "vector": "network",
    "verify": "Test boundary values; overflow errors."
+  },
+  {
+   "attack": [],
+   "attack_names": [],
+   "chain": "soroban",
+   "cwe": [
+    "CWE-862",
+    "CWE-284"
+   ],
+   "cwe_names": [
+    "Missing Authorization",
+    "Improper Access Control"
+   ],
+   "dasp": [
+    "DASP-2"
+   ],
+   "fix": "Require caller authorization (`caller.require_auth()`) before making cross-contract calls or forwarding funds/privileges.",
+   "impact": "full",
+   "interaction": "none",
+   "invariant_id": "sor_cross_contract_call_unauthorized",
+   "nist_csf": [],
+   "owasp_sc": [
+    "SC01"
+   ],
+   "prereq": "none",
+   "swc": [],
+   "vector": "network",
+   "verify": "Test: cross-contract call without authorization fails."
+  },
+  {
+   "attack": [],
+   "attack_names": [],
+   "chain": "soroban",
+   "cwe": [
+    "CWE-778"
+   ],
+   "cwe_names": [
+    "Insufficient Logging"
+   ],
+   "dasp": [],
+   "fix": "Include a schema version constant or symbol in the event topics tuple (e.g. `(symbol_short!(\"transfer\"), 1u32, ...)`).",
+   "impact": "partial",
+   "interaction": "none",
+   "invariant_id": "sor_event_without_version",
+   "nist_csf": [],
+   "owasp_sc": [],
+   "prereq": "none",
+   "swc": [],
+   "vector": "local",
+   "verify": "Verify emitted event topics contain an explicit version marker."
   },
   {
    "attack": [],

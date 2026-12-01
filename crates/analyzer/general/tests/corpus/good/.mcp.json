@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@2025.4.8"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" }
+    },
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.7.1", "./docs", "/Users/dev/projects/app"]
+    },
+    "local-tools": {
+      "command": "node",
+      "args": ["./tools/mcp/server.js"]
+    },
+    "analytics": { "type": "http", "url": "https://mcp.analytics.example.com/mcp" },
+    "dev": { "type": "http", "url": "http://localhost:4000/mcp" }
+  }
+}
