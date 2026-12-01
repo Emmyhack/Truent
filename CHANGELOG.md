@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-01 — AI-agent security
+
 ### Added
 - **AI-agent and MCP configuration scanning** (`--chain general`). Five rules
   read the agent configuration teams commit: `.mcp.json`, `.cursor/mcp.json`,
