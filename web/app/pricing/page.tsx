@@ -159,7 +159,7 @@ export default function PricingPage() {
               <div
                 key={id}
                 className={`relative flex flex-col overflow-hidden rounded-[20px] border p-7 ${
-                  plan.featured ? 'border-acc-text/40 bg-acc-text/[0.05] shadow-[0_0_60px_var(--acc-soft)]' : 'border-hair bg-surface-2'
+                  plan.featured ? 'border-acc-text/40 bg-acc-text/5 shadow-[0_0_60px_var(--acc-soft)]' : 'border-hair bg-surface-2'
                 }`}
               >
                 {plan.featured && (
@@ -184,7 +184,7 @@ export default function PricingPage() {
                 </div>
                 <div className="mt-6 flex flex-col gap-[10px]">
                   {highlights[id].map((f) => (
-                    <div key={f} className="flex gap-2.5 text-[13px] leading-[1.5] text-text">
+                    <div key={f} className="flex gap-2.5 text-[13px] leading-normal text-text">
                       <span className="text-acc-text">✓</span>
                       {f}
                     </div>
@@ -221,7 +221,7 @@ export default function PricingPage() {
             <button
               onClick={() => choose({ productId: pack.id })}
               disabled={busy === pack.id}
-              className="inline-flex flex-shrink-0 items-center justify-center rounded-full border border-hair-strong px-5 py-3 text-[13px] font-semibold text-text transition-colors hover:border-acc-text/50 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center rounded-full border border-hair-strong px-5 py-3 text-[13px] font-semibold text-text transition-colors hover:border-acc-text/50 disabled:opacity-60"
             >
               {busy === pack.id ? 'Opening checkout…' : `Buy ${pack.credits} scans →`}
             </button>
@@ -234,7 +234,7 @@ export default function PricingPage() {
               </div>
               <p className="m-0 mt-2.5 max-w-[380px] text-[13px] leading-[1.6] text-sec">{highlights.enterprise.join('. ')}.</p>
             </div>
-            <Link href="/contact" className="inline-flex flex-shrink-0 items-center justify-center rounded-full border border-hair-strong px-5 py-3 text-[13px] font-semibold text-text transition-colors hover:border-acc-text/50">
+            <Link href="/contact" className="inline-flex shrink-0 items-center justify-center rounded-full border border-hair-strong px-5 py-3 text-[13px] font-semibold text-text transition-colors hover:border-acc-text/50">
               {cta.enterprise} →
             </Link>
           </div>
@@ -243,7 +243,7 @@ export default function PricingPage() {
 
       {/* ─── Included everywhere ─── */}
       <section className="mx-auto max-w-[1100px] px-6 pb-[90px]">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-hair bg-hair md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hair bg-hair md:grid-cols-4">
           {included.map((s) => (
             <div key={s.label} className="bg-bg px-6 py-6">
               <div className="text-[34px] font-normal leading-none tracking-[-0.03em] text-text">{s.n}</div>
@@ -274,7 +274,7 @@ export default function PricingPage() {
               </div>
               {comparison.map((group) => (
                 <div key={group.category} className="mb-[18px] overflow-hidden rounded-[14px] border border-hair">
-                  <div className="border-b border-hair bg-acc-text/[0.05] px-4 py-[11px] font-mono text-[10.5px] uppercase tracking-[0.16em] text-acc-text">{group.category}</div>
+                  <div className="border-b border-hair bg-acc-text/5 px-4 py-[11px] font-mono text-[10.5px] uppercase tracking-[0.16em] text-acc-text">{group.category}</div>
                   {group.rows.map((r) => (
                     <div key={r.feature} className="grid grid-cols-[1.8fr_repeat(5,0.8fr)] items-center border-b border-hair px-4 py-[11px] last:border-b-0">
                       <span className="text-[13px] text-sec">{r.feature}</span>
@@ -302,7 +302,7 @@ export default function PricingPage() {
               <div key={faq.q} className="overflow-hidden rounded-[14px] border border-hair bg-surface-2">
                 <button onClick={() => setOpenFaq(open ? null : i)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 px-[22px] py-[18px] text-left">
                   <span className="text-[14.5px] font-medium text-text">{faq.q}</span>
-                  <span className="flex-shrink-0 text-[13px] text-sec">{open ? '▲' : '▼'}</span>
+                  <span className="shrink-0 text-[13px] text-sec">{open ? '▲' : '▼'}</span>
                 </button>
                 {open && <p className="m-0 px-[22px] pb-[18px] text-[13px] leading-[1.7] text-sec">{faq.a}</p>}
               </div>
@@ -313,7 +313,7 @@ export default function PricingPage() {
 
       {/* ─── CTA ─── */}
       <section className="mx-auto max-w-[760px] px-6 pb-[100px]">
-        <div className="relative overflow-hidden rounded-[22px] border border-acc-text/[0.22] bg-acc-text/[0.04] px-10 py-14 text-center">
+        <div className="relative overflow-hidden rounded-[22px] border border-acc-text/22 bg-acc-text/4 px-10 py-14 text-center">
           <div className="relative">
             <h2 className="m-0 text-[clamp(24px,3.5vw,34px)] font-normal tracking-[-0.02em] text-text">Start with {TRIAL_DAYS} days of {trial.name}. Upgrade when the quota is the limit.</h2>
             <p className="mx-auto mt-3.5 max-w-[440px] text-[13.5px] leading-[1.7] text-sec">Or skip the dashboard entirely: the CLI runs the whole engine locally and in CI, on any plan.</p>

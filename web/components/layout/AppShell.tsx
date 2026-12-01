@@ -68,11 +68,11 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
         <div className="p-4 border-b border-hair">
           <Link href="/dashboard" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
             <ShieldCheck size={18} className="text-acc-text" />
-            <span className="font-display text-base font-[600] text-text">Truent</span>
+            <span className="font-display text-base font-semibold text-text">Truent</span>
           </Link>
           <div className="mt-3 flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-low animate-pulse-dot" />
-            <span className="text-xs text-low font-[600]">Engine online</span>
+            <span className="text-xs text-low font-semibold">Engine online</span>
           </div>
         </div>
 
@@ -81,7 +81,7 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
           {onNewScan ? (
             <button
               onClick={onNewScan}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-acc/15 border border-brand text-acc-text rounded-lg text-body-md font-[600] hover:bg-brand/90 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-acc/15 border border-brand text-acc-text rounded-lg text-body-md font-semibold hover:bg-brand/90 transition-colors"
             >
               <Plus size={15} />
               New Scan
@@ -89,7 +89,7 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
           ) : (
             <Link
               href="/dashboard/scan"
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-acc/15 border border-brand text-acc-text rounded-lg text-body-md font-[600] hover:bg-brand/90 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-acc/15 border border-brand text-acc-text rounded-lg text-body-md font-semibold hover:bg-brand/90 transition-colors"
             >
               <Plus size={15} />
               New Scan
@@ -110,11 +110,11 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
                 className={clsx(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg text-body-md transition-colors',
                   isActive
-                    ? 'bg-brand/10 text-text font-[500] border-l-2 border-brand pl-[10px]'
+                    ? 'bg-brand/10 text-text font-medium border-l-2 border-brand pl-[10px]'
                     : 'text-sec hover:bg-panel hover:text-text',
                 )}
               >
-                <Icon size={17} className="flex-shrink-0" />
+                <Icon size={17} className="shrink-0" />
                 <span>{item.label}</span>
               </Link>
             )
@@ -141,14 +141,14 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
         {/* User profile strip */}
         <div className="border-t border-hair p-3">
           <div className="flex items-center gap-3 px-2 py-2">
-            <div className="w-7 h-7 rounded-full bg-brand/20 border border-brand/30 flex items-center justify-center flex-shrink-0">
-              <span className="text-xs font-[700] text-acc-text">{initial}</span>
+            <div className="w-7 h-7 rounded-full bg-brand/20 border border-brand/30 flex items-center justify-center shrink-0">
+              <span className="text-xs font-bold text-acc-text">{initial}</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-body-md font-[500] text-text truncate">{displayName}</p>
+              <p className="text-body-md font-medium text-text truncate">{displayName}</p>
               <p className="text-xs text-sec truncate">{session?.user?.email && session.user.name ? session.user.email : 'Truent account'}</p>
             </div>
-            <ChevronRight size={14} className="text-sec flex-shrink-0" />
+            <ChevronRight size={14} className="text-sec shrink-0" />
           </div>
         </div>
       </aside>
@@ -159,7 +159,7 @@ export function AppShell({ children, rightPanel, currentPage = 'dashboard', onNe
         <header className="md:hidden flex items-center justify-between px-4 py-3 border-b border-hair bg-surface-2">
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-acc-text" />
-            <span className="font-display text-sm font-[600] text-text">Truent</span>
+            <span className="font-display text-sm font-semibold text-text">Truent</span>
           </div>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}

@@ -122,7 +122,7 @@ export default function DashboardPage() {
           </div>
           <button
             onClick={() => setShowScanModal(true)}
-            className="inline-flex flex-shrink-0 items-center gap-2.5 rounded-full bg-text py-[5px] pl-[18px] pr-[5px] text-[13px] font-semibold text-bg transition-colors hover:bg-acc-text"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-full bg-text py-[5px] pl-[18px] pr-[5px] text-[13px] font-semibold text-bg transition-colors hover:bg-acc-text"
           >
             New scan
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-acc-text text-[14px] text-on-acc">
@@ -135,7 +135,7 @@ export default function DashboardPage() {
 
         {/* ─── Metrics: single hairline grid ─── */}
         <div className="relative mb-[34px]">
-          <div className="relative grid grid-cols-2 overflow-hidden rounded-[18px] border border-hair lg:grid-cols-4">
+          <div className="relative grid grid-cols-2 overflow-hidden rounded-card border border-hair lg:grid-cols-4">
             {metrics.map((m, i) => (
               <div
                 key={m.label}
@@ -156,10 +156,10 @@ export default function DashboardPage() {
 
         <div className="grid items-start gap-3.5 lg:grid-cols-[1.9fr_1fr]">
           {/* ─── Recent scans ─── */}
-          <div className="overflow-hidden rounded-[18px] border border-hair bg-surface-2">
+          <div className="overflow-hidden rounded-card border border-hair bg-surface-2">
             <div className="flex items-center justify-between border-b border-hair px-[22px] py-[18px]">
               <h2 className="m-0 text-[16px] font-medium text-text">Recent scans</h2>
-              <span className="font-mono text-[10.5px] tracking-[0.1em] text-acc-text">
+              <span className="font-mono text-[10.5px] tracking-widest text-acc-text">
                 {scans.length} TOTAL
               </span>
             </div>
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                     </span>
                     <span className="whitespace-nowrap text-[12px] text-sec">{scan.date}</span>
                     <span
-                      className={`w-fit rounded-[5px] border px-2 py-[3px] font-mono text-[9.5px] tracking-[0.1em] ${
+                      className={`w-fit rounded-[5px] border px-2 py-[3px] font-mono text-[9.5px] tracking-widest ${
                         scan.status === 'complete'
                           ? 'border-acc-text/25 bg-acc-text/10 text-acc-text'
                           : scan.status === 'scanning'
@@ -206,7 +206,7 @@ export default function DashboardPage() {
           </div>
 
           {/* ─── Activity ─── */}
-          <div className="overflow-hidden rounded-[18px] border border-hair bg-surface-2">
+          <div className="overflow-hidden rounded-card border border-hair bg-surface-2">
             <div className="border-b border-hair px-5 py-[18px]">
               <h2 className="m-0 text-[16px] font-medium text-text">Activity</h2>
             </div>
@@ -215,7 +215,7 @@ export default function DashboardPage() {
               return (
                 <div key={i} className="flex gap-3 border-b border-hair px-5 py-[15px] last:border-b-0">
                   <span
-                    className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${cls}`}
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${cls}`}
                   >
                     {symbol}
                   </span>

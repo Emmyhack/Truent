@@ -1,6 +1,117 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@config '../tailwind.config.ts';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility text-display-lg {
+  /* Typography utilities */
+  @apply text-5xl leading-[64px] font-semibold tracking-[-0.02em];
+  font-family: var(--font-display), serif;
+}
+
+@utility text-headline-lg {
+  @apply text-3xl leading-10 font-semibold;
+  font-family: var(--font-display), serif;
+}
+
+@utility text-headline-md {
+  @apply text-2xl leading-8 font-medium;
+  font-family: var(--font-display), serif;
+}
+
+@utility text-headline-lg-mobile {
+  @apply text-[28px] leading-9 font-semibold;
+  font-family: var(--font-display), serif;
+}
+
+@utility text-body-lg {
+  @apply text-base leading-6 font-normal;
+}
+
+@utility text-body-md {
+  @apply text-sm leading-5 font-normal;
+}
+
+@utility text-code-block {
+  @apply text-[13px] leading-5 font-normal font-mono;
+}
+
+@utility text-label-sm {
+  @apply text-xs leading-4 font-semibold uppercase tracking-wider;
+}
+
+@utility gap-xs {
+  /* Spacing utilities */
+  @apply gap-1;
+}
+
+@utility gap-sm {
+  @apply gap-2;
+}
+
+@utility gap-md {
+  @apply gap-4;
+}
+
+@utility gap-lg {
+  @apply gap-6;
+}
+
+@utility gap-xl {
+  @apply gap-10;
+}
+
+@utility gap-xxl {
+  @apply gap-16;
+}
+
+@utility p-gutter {
+  @apply p-4;
+}
+
+@utility p-margin {
+  @apply p-6;
+}
+
+@utility card-base {
+  /* Border utilities - use the border-hair utility directly */
+
+  /* Common component styles */
+  @apply bg-panel border border-hair rounded-card;
+}
+
+@utility button-base {
+  @apply font-semibold text-sm px-4 py-2 rounded-sm transition-colors duration-150 cursor-pointer;
+}
+
+@utility button-primary {
+  @apply button-base bg-acc/15 border border-brand text-text hover:bg-brand/90;
+}
+
+@utility button-secondary {
+  @apply button-base bg-transparent border border-hair text-sec hover:border-brand hover:text-text;
+}
+
+@utility button-ghost {
+  @apply button-base bg-transparent border-0 text-sec hover:text-text;
+}
 
 @layer base {
   :root {
@@ -209,101 +320,6 @@
   }
 }
 
-@layer components {
-  /* Typography utilities */
-  .text-display-lg {
-    @apply text-5xl leading-[64px] font-[600] tracking-[-0.02em];
-    font-family: var(--font-display), serif;
-  }
-
-  .text-headline-lg {
-    @apply text-3xl leading-10 font-[600];
-    font-family: var(--font-display), serif;
-  }
-
-  .text-headline-md {
-    @apply text-2xl leading-8 font-[500];
-    font-family: var(--font-display), serif;
-  }
-
-  .text-headline-lg-mobile {
-    @apply text-[28px] leading-9 font-[600];
-    font-family: var(--font-display), serif;
-  }
-
-  .text-body-lg {
-    @apply text-base leading-6 font-[400];
-  }
-
-  .text-body-md {
-    @apply text-sm leading-5 font-[400];
-  }
-
-  .text-code-block {
-    @apply text-[13px] leading-5 font-[400] font-mono;
-  }
-
-  .text-label-sm {
-    @apply text-xs leading-4 font-[600] uppercase tracking-[0.05em];
-  }
-
-  /* Spacing utilities */
-  .gap-xs {
-    @apply gap-1;
-  }
-
-  .gap-sm {
-    @apply gap-2;
-  }
-
-  .gap-md {
-    @apply gap-4;
-  }
-
-  .gap-lg {
-    @apply gap-6;
-  }
-
-  .gap-xl {
-    @apply gap-10;
-  }
-
-  .gap-xxl {
-    @apply gap-16;
-  }
-
-  .p-gutter {
-    @apply p-4;
-  }
-
-  .p-margin {
-    @apply p-6;
-  }
-
-  /* Border utilities - use the border-hair utility directly */
-
-  /* Common component styles */
-  .card-base {
-    @apply bg-panel border border-hair rounded-card;
-  }
-
-  .button-base {
-    @apply font-[600] text-sm px-4 py-2 rounded-sm transition-colors duration-150 cursor-pointer;
-  }
-
-  .button-primary {
-    @apply button-base bg-acc/15 border border-brand text-text hover:bg-brand/90;
-  }
-
-  .button-secondary {
-    @apply button-base bg-transparent border border-hair text-sec hover:border-brand hover:text-text;
-  }
-
-  .button-ghost {
-    @apply button-base bg-transparent border-0 text-sec hover:text-text;
-  }
-}
-
 /* Animations */
 @keyframes blink-cursor {
   0%, 50% {
@@ -452,17 +468,17 @@
 
 /* ─── Additional type utilities ─── */
 .text-display-md {
-  @apply text-4xl leading-[52px] font-[600] tracking-[-0.02em];
+  @apply text-4xl leading-[52px] font-semibold tracking-[-0.02em];
   font-family: var(--font-display), serif;
 }
 
 .text-display-sm {
-  @apply text-3xl leading-10 font-[600] tracking-[-0.01em];
+  @apply text-3xl leading-10 font-semibold tracking-[-0.01em];
   font-family: var(--font-display), serif;
 }
 
 .text-body-sm {
-  @apply text-xs leading-4 font-[400];
+  @apply text-xs leading-4 font-normal;
 }
 
 /* ─── Marquee ticker ─── */

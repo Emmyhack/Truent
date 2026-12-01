@@ -211,7 +211,7 @@ function NetworkBand() {
 
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
         {NETWORKS.map((n) => (
-          <div key={n.id} className="flex flex-col rounded-[16px] border border-hair bg-surface-2 p-5 transition-colors duration-200 hover:border-acc-text/[0.35]">
+          <div key={n.id} className="flex flex-col rounded-[16px] border border-hair bg-surface-2 p-5 transition-colors duration-200 hover:border-acc-text/35">
             <ChainLogo network={n.id} size={26} />
             <div className="mt-3.5 text-[15px] font-medium text-text">{n.name}</div>
             <div className="mt-0.5 font-mono text-[11px] text-sec">{n.language}</div>
@@ -224,7 +224,7 @@ function NetworkBand() {
       </div>
 
       <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[14px] border border-hair bg-surface-2 px-5 py-4">
-        <span className="text-[12.5px] leading-[1.5] text-sec">
+        <span className="text-[12.5px] leading-normal text-sec">
           The Solidity engine runs unchanged on every EVM-compatible chain
         </span>
         <span className="flex flex-wrap items-center gap-3.5">
@@ -254,7 +254,7 @@ function TerminalPanel() {
     { id: 'done', el: <><span className="text-acc-text">GATE</span><span className="text-sec">{'  '}2 findings ≥ high. exit 1 — merge blocked.</span><span className="text-acc-text" style={{ animation: 'blink 1s infinite' }}>▊</span></> },
   ]
   return (
-    <div className="rounded-[18px] border border-hair bg-panel/90 p-1.5 shadow-[0_30px_80px_var(--overlay)]">
+    <div className="rounded-card border border-hair bg-panel/90 p-1.5 shadow-[0_30px_80px_var(--overlay)]">
       <div className="flex items-center gap-1.5 border-b border-hair px-4 py-3">
         <span className="h-2.5 w-2.5 rounded-full bg-critical opacity-80" />
         <span className="h-2.5 w-2.5 rounded-full bg-high opacity-80" />
@@ -275,9 +275,9 @@ function TerminalPanel() {
 
 function FeatureCard({ icon, title, children, span = false, featured = false, watermark, footer }: { icon: string; title: string; children: React.ReactNode; span?: boolean; featured?: boolean; watermark?: string; footer?: React.ReactNode }) {
   return (
-    <div className={`relative overflow-hidden rounded-[18px] border p-[34px] transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-[0_20px_50px_var(--overlay)] ${span ? 'md:col-span-2' : ''} ${featured ? 'border-acc-text/[0.22] bg-acc-text/[0.04] hover:border-acc-text/[0.45]' : 'border-hair bg-surface-2 hover:border-acc-text/[0.35]'}`}>
-      {watermark && <div className="pointer-events-none absolute -bottom-[60px] -right-10 font-mono text-[120px] text-acc-text/[0.04]">{watermark}</div>}
-      <div className="relative mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-acc-text/20 bg-acc-text/[0.08] text-[19px]">{icon}</div>
+    <div className={`relative overflow-hidden rounded-card border p-[34px] transition-all duration-250 hover:-translate-y-1 hover:shadow-[0_20px_50px_var(--overlay)] ${span ? 'md:col-span-2' : ''} ${featured ? 'border-acc-text/22 bg-acc-text/4 hover:border-acc-text/45' : 'border-hair bg-surface-2 hover:border-acc-text/35'}`}>
+      {watermark && <div className="pointer-events-none absolute bottom-[-60px] -right-10 font-mono text-[120px] text-acc-text/4">{watermark}</div>}
+      <div className="relative mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-acc-text/20 bg-acc-text/8 text-[19px]">{icon}</div>
       <h3 className="relative m-0 mb-3 text-[18px] font-medium text-text">{title}</h3>
       <div className="relative text-[13.5px] leading-[1.7] text-sec">{children}</div>
       {footer}
@@ -459,7 +459,7 @@ export default function HomePage() {
             </div>
             <div className="grid gap-3.5 md:grid-cols-3">
               {steps.map((s) => (
-                <div key={s.num} className="rounded-[18px] border border-hair bg-surface-2 p-[34px]">
+                <div key={s.num} className="rounded-card border border-hair bg-surface-2 p-[34px]">
                   <div className="mb-[18px] text-[46px] font-light leading-none tracking-[-0.02em] text-acc-text/35">{s.num}</div>
                   <h3 className="m-0 mb-2.5 text-[16.5px] font-medium text-text">{s.title}</h3>
                   <p className="m-0 text-[13px] leading-[1.7] text-sec">{s.desc}</p>
@@ -487,7 +487,7 @@ export default function HomePage() {
           </div>
           <div className="grid gap-3.5 md:grid-cols-3">
             {exploits.map((e) => (
-              <div key={e.protocol} className="relative overflow-hidden rounded-[18px] border border-hair bg-surface-2 p-[30px] transition-all duration-[250ms] hover:-translate-y-1 hover:border-critical-border hover:shadow-[0_20px_50px_var(--overlay)]">
+              <div key={e.protocol} className="relative overflow-hidden rounded-card border border-hair bg-surface-2 p-[30px] transition-all duration-250 hover:-translate-y-1 hover:border-critical-border hover:shadow-[0_20px_50px_var(--overlay)]">
                 <div className="absolute left-0 right-0 top-0 h-0.5 bg-acc" />
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div>
@@ -523,14 +523,14 @@ export default function HomePage() {
               <GhostCta onClick={() => setSampleReportOpen(true)}>View a sample report →</GhostCta>
             </div>
 
-            <div className="rounded-[18px] border border-hair bg-panel/85 p-[26px] shadow-[0_30px_80px_var(--overlay)]">
+            <div className="rounded-card border border-hair bg-panel/85 p-[26px] shadow-[0_30px_80px_var(--overlay)]">
               <div className="mb-[22px] flex items-start justify-between gap-3">
                 <div>
                   <div className="mb-1.5 font-mono text-[10px] tracking-[0.16em] text-sec">REPORT</div>
                   <div className="text-[19px] font-medium text-text">vault-v2</div>
                   <div className="mt-1 text-[12px] text-sec">chain=auto · 0.4s · {ENGINE.version}</div>
                 </div>
-                <span className="whitespace-nowrap rounded-[5px] border border-acc-text/25 bg-acc-text/[0.08] px-[9px] py-1 font-mono text-[10px] tracking-[0.12em] text-acc-text">COMPLETE</span>
+                <span className="whitespace-nowrap rounded-[5px] border border-acc-text/25 bg-acc-text/8 px-[9px] py-1 font-mono text-[10px] tracking-[0.12em] text-acc-text">COMPLETE</span>
               </div>
               <div className="mb-5 grid grid-cols-4 gap-px overflow-hidden rounded-[10px] bg-hair">
                 {[
@@ -552,9 +552,9 @@ export default function HomePage() {
                   { sev: 'HIGH', cls: 'border-high-border bg-high-bg text-high', text: 'rt_exposed_sensitive_path · /.env', tag: 'PROVEN' },
                 ].map((f) => (
                   <div key={f.text} className="flex items-center gap-3 rounded-[10px] border border-hair bg-surface-2 px-3.5 py-[11px]">
-                    <span className={`whitespace-nowrap rounded border px-[7px] py-0.5 font-mono text-[9.5px] tracking-[0.1em] ${f.cls}`}>{f.sev}</span>
+                    <span className={`whitespace-nowrap rounded border px-[7px] py-0.5 font-mono text-[9.5px] tracking-widest ${f.cls}`}>{f.sev}</span>
                     <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-text">{f.text}</span>
-                    <span className="whitespace-nowrap font-mono text-[9.5px] tracking-[0.1em] text-sec">{f.tag}</span>
+                    <span className="whitespace-nowrap font-mono text-[9.5px] tracking-widest text-sec">{f.tag}</span>
                   </div>
                 ))}
               </div>
@@ -571,11 +571,11 @@ export default function HomePage() {
             <SectionHeading>The same engine on every plan.</SectionHeading>
             <Lede className="mx-auto max-w-[460px]">You pay for dashboard capacity and support — never for which detectors run. The free tier scans with all of them.</Lede>
           </div>
-          <div className="grid overflow-hidden rounded-[18px] border border-hair md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid overflow-hidden rounded-card border border-hair md:grid-cols-2 lg:grid-cols-4">
             {plans.map((plan, i) => (
-              <Link key={plan.name} href={plan.href} className={`block px-[30px] py-7 transition-colors hover:bg-surface-2 ${i < 3 ? 'lg:border-r lg:border-hair' : ''} ${i % 2 === 0 ? 'md:border-r md:border-hair lg:border-r' : ''} ${i < 2 ? 'md:border-b md:border-hair lg:border-b-0' : ''} ${plan.featured ? 'bg-acc-text/[0.05]' : ''}`}>
+              <Link key={plan.name} href={plan.href} className={`block px-[30px] py-7 transition-colors hover:bg-surface-2 ${i < 3 ? 'lg:border-r lg:border-hair' : ''} ${i % 2 === 0 ? 'md:border-r md:border-hair lg:border-r' : ''} ${i < 2 ? 'md:border-b md:border-hair lg:border-b-0' : ''} ${plan.featured ? 'bg-acc-text/5' : ''}`}>
                 <div className={`font-mono text-[10.5px] uppercase tracking-[0.16em] ${plan.accent}`}>{plan.name}</div>
-                <div className="mt-3.5 text-[34px] font-normal tracking-[-0.025em] text-text">
+                <div className="mt-3.5 text-[34px] font-normal tracking-tight text-text">
                   {plan.price}
                   <span className="text-[12.5px] text-sec">{plan.per}</span>
                 </div>
@@ -594,7 +594,7 @@ export default function HomePage() {
         {/* ─── Let's talk band ─── */}
         <section className="relative mt-10">
           <div className="relative flex h-[190px] items-center justify-center overflow-hidden bg-acc">
-            <Link href="/contact" className="relative whitespace-nowrap text-center text-[clamp(78px,13vw,190px)] font-bold leading-[0.92] tracking-[-0.05em] text-on-acc drop-shadow-[0_2px_40px_var(--overlay)]">
+            <Link href="/contact" className="relative whitespace-nowrap text-center text-[clamp(78px,13vw,190px)] font-bold leading-[0.92] tracking-tighter text-on-acc drop-shadow-[0_2px_40px_var(--overlay)]">
               LET&apos;S TALK
             </Link>
           </div>

@@ -150,7 +150,7 @@ export function ChainLogo({ network, size = 20, className = 'text-acc-text', dec
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      className={clsx('flex-shrink-0', className)}
+      className={clsx('shrink-0', className)}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : mark.title}
