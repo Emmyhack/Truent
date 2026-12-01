@@ -8,7 +8,7 @@ cell means no honest mapping exists — SWC, OWASP SC and DASP are contract
 registries, so repository rows leave them empty, and MITRE ATT&CK / NIST CSF
 are populated only for repository findings, where they are precise.
 
-**216 detectors.**
+**219 detectors.**
 
 ## EVM (77 detectors)
 
@@ -243,10 +243,13 @@ are populated only for repository findings, where they are precise.
 | `sca_unpinned_dependency` | [CWE-829](https://cwe.mitre.org/data/definitions/829.html) |  |  |  | [T1195.001](https://attack.mitre.org/techniques/T1195/001/) | GV.SC-07<br>PR.PS-02 |
 | `sca_vulnerable_dependency` | [CWE-1395](https://cwe.mitre.org/data/definitions/1395.html) |  |  |  | [T1195.001](https://attack.mitre.org/techniques/T1195/001/)<br>[T1190](https://attack.mitre.org/techniques/T1190/) | ID.RA-01<br>PR.PS-02 |
 
-## Runtime (live probe, proven) (12 detectors)
+## Runtime (live probe, proven) (15 detectors)
 
 | Detector | CWE | SWC | OWASP SC Top 10 | DASP | MITRE ATT&CK | NIST CSF |
 |---|---|---|---|---|---|---|
+| `rt_agent_indirect_injection` | [CWE-1427](https://cwe.mitre.org/data/definitions/1427.html)<br>[CWE-807](https://cwe.mitre.org/data/definitions/807.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/)<br>[T1189](https://attack.mitre.org/techniques/T1189/) | PR.PS-06<br>DE.CM-09 |
+| `rt_agent_markdown_exfil` | [CWE-1427](https://cwe.mitre.org/data/definitions/1427.html)<br>[CWE-200](https://cwe.mitre.org/data/definitions/200.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.DS-02 |
+| `rt_agent_system_prompt_leak` | [CWE-200](https://cwe.mitre.org/data/definitions/200.html)<br>[CWE-1427](https://cwe.mitre.org/data/definitions/1427.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/) | PR.DS-01 |
 | `rt_exposed_sensitive_path` | [CWE-200](https://cwe.mitre.org/data/definitions/200.html)<br>[CWE-668](https://cwe.mitre.org/data/definitions/668.html) |  |  |  | [T1190](https://attack.mitre.org/techniques/T1190/)<br>[T1592](https://attack.mitre.org/techniques/T1592/) | PR.PS-01 |
 | `rt_insecure_cookie` | [CWE-614](https://cwe.mitre.org/data/definitions/614.html) |  |  |  | [T1539](https://attack.mitre.org/techniques/T1539/) | PR.DS-02 |
 | `rt_missing_content_type_options` | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) |  |  |  | [T1189](https://attack.mitre.org/techniques/T1189/) | PR.PS-01 |

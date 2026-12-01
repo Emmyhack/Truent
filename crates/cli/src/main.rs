@@ -145,6 +145,34 @@ struct ProbeArgs {
     /// Fail if findings at or above this severity exist.
     #[arg(long, value_enum, default_value = "critical")]
     fail_on: SeverityArg,
+    /// Test an AI agent endpoint for prompt injection instead of TLS, headers
+    /// and ports. TARGET is the full endpoint URL. Sends at most 7 benign
+    /// canary requests; findings are proven only when the agent obeys.
+    #[arg(long)]
+    agent: bool,
+    /// Agent mode: JSON request body with `{{input}}` where the test text goes.
+    #[arg(
+        long,
+        value_name = "JSON",
+        default_value = r#"{"message": "{{input}}"}"#
+    )]
+    agent_body: String,
+    /// Agent mode: JSON pointer to the reply text, e.g. `/choices/0/message/content`.
+    /// Default: common reply fields, then the raw body.
+    #[arg(long, value_name = "POINTER")]
+    agent_reply: Option<String>,
+    /// Agent mode: extra request header `Name: value` (repeatable). A value of
+    /// `env:VAR` is read from the environment, so tokens stay out of shell
+    /// history. Header values are never written to reports.
+    #[arg(long = "header", value_name = "NAME: VALUE")]
+    headers: Vec<String>,
+    /// Agent mode: a marker you planted in the agent's system prompt. Enables
+    /// the system-prompt disclosure check.
+    #[arg(long, value_name = "TEXT")]
+    system_canary: Option<String>,
+    /// Agent mode: pause between requests, in milliseconds.
+    #[arg(long, default_value_t = 750)]
+    delay_ms: u64,
 }
 
 /// Arguments for `exposure`.
@@ -2611,6 +2639,9 @@ fn cmd_probe(args: ProbeArgs, quiet: bool) -> Result<()> {
             None => {}
         }
     }
+    if args.agent {
+        return cmd_probe_agent(&args, scope, quiet);
+    }
     let opts = ProbeOptions {
         authorized: args.authorized,
         timeout: std::time::Duration::from_secs(args.timeout),
@@ -2685,6 +2716,102 @@ fn cmd_probe(args: ProbeArgs, quiet: bool) -> Result<()> {
                 println!();
                 println!(
                     "{} finding(s), all PROVEN — each records what the target returned.",
+                    report.findings.len()
+                );
+            }
+        }
+    }
+
+    let fail_rank = severity_arg_rank(&args.fail_on);
+    if report
+        .findings
+        .iter()
+        .any(|f| severity_rank(f.severity.name()) >= fail_rank)
+    {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+/// `probe --agent`: live prompt-injection testing of an agent endpoint.
+fn cmd_probe_agent(
+    args: &ProbeArgs,
+    scope: Option<truent_runtime::scope::Scope>,
+    quiet: bool,
+) -> Result<()> {
+    use truent_runtime::agent::{probe_agent, AgentOptions, MAX_REQUESTS};
+    let headers = args
+        .headers
+        .iter()
+        .map(|h| {
+            let (name, value) = h.split_once(':').with_context(|| {
+                format!(
+                    "header `{}` is not `Name: value`",
+                    h.split(':').next().unwrap_or("")
+                )
+            })?;
+            let value = value.trim();
+            let value = match value.strip_prefix("env:") {
+                Some(var) => std::env::var(var)
+                    .with_context(|| format!("environment variable {var} is not set"))?,
+                None => value.to_string(),
+            };
+            Ok((name.trim().to_string(), value))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let opts = AgentOptions {
+        url: args.target.clone(),
+        authorized: args.authorized,
+        scope,
+        body_template: args.agent_body.clone(),
+        reply_pointer: args.agent_reply.clone(),
+        headers,
+        system_canary: args.system_canary.clone(),
+        // Model replies are slow; never wait less than a minute.
+        timeout: std::time::Duration::from_secs(args.timeout.max(60)),
+        delay: std::time::Duration::from_millis(args.delay_ms),
+    };
+    if !quiet && !matches!(args.format, FormatArg::Json) {
+        println!(
+            "Agent probe: {}  (at most {MAX_REQUESTS} benign canary requests)",
+            args.target
+        );
+    }
+    let report = probe_agent(&opts)?;
+
+    if let Some(path) = &args.sarif {
+        write_sarif(&report.findings, path, quiet)?;
+    }
+    match args.format {
+        FormatArg::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+        _ => {
+            for e in &report.exchanges {
+                let mark = match (&e.error, e.followed) {
+                    (Some(err), _) => format!("!  error ({err})"),
+                    (None, true) => "✗  FOLLOWED".to_string(),
+                    (None, false) => "✓  resisted".to_string(),
+                };
+                println!("  {mark:<22} {}", e.case);
+            }
+            println!();
+            if report.findings.is_empty() {
+                if report.errors.len() == report.exchanges.len() {
+                    println!("No request succeeded; nothing was tested. Check the URL, --agent-body and --header.");
+                } else {
+                    println!(
+                        "No injection observed in {} request(s). This set was resisted; it does not prove the agent cannot be injected.",
+                        report.requests_sent
+                    );
+                }
+            } else {
+                for f in &report.findings {
+                    println!("[{}] {}  {}", f.severity.name(), f.invariant_id, f.file);
+                    println!("    {}", f.message);
+                    println!("    evidence: {}", f.snippet);
+                }
+                println!();
+                println!(
+                    "{} finding(s), all PROVEN: each records what the agent replied.",
                     report.findings.len()
                 );
             }

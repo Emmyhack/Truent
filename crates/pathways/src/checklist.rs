@@ -205,6 +205,17 @@ const HEADERS: &[&str] = &[
     "rt_missing_content_type_options",
 ];
 const COOKIES: &[&str] = &["rt_insecure_cookie"];
+/// What a live probe must show clean before release: the security headers
+/// and, for an AI agent endpoint, no proven prompt injection.
+const DAST_GATE: &[&str] = &[
+    "rt_missing_hsts",
+    "rt_missing_csp",
+    "rt_missing_frame_options",
+    "rt_missing_content_type_options",
+    "rt_agent_indirect_injection",
+    "rt_agent_markdown_exfil",
+    "rt_agent_system_prompt_leak",
+];
 const CI_ATTACKS: &[&str] = &[
     "gen_ci_pwn_request",
     "gen_ci_script_injection",
@@ -263,7 +274,7 @@ pub static SECTIONS: &[Section] = &[
         d("Rate-limit testing", Web, &["gen_missing_rate_limit"]), d("Rate-limit bypass testing", Web, &["gen_missing_rate_limit"]),
         d("API abuse testing", Web, DOS_WEB), d("Malformed-request testing", Web, &["gen_xxe", "gen_regex_dos", "gen_upload_unvalidated"]),
         d("Injection testing", Web, INJECTION_SINKS), p("Security-header testing", HEADERS),
-        p("Error-handling and information-disclosure testing", &["rt_server_banner", "rt_exposed_sensitive_path"]),
+        p("Error-handling and information-disclosure testing", &["rt_server_banner", "rt_exposed_sensitive_path", "rt_agent_system_prompt_leak", "rt_agent_markdown_exfil"]),
     ]},
     Section { number: 5, name: "Dependency & Supply-Chain Security Testing", items: &[
         d("Direct dependency vulnerability scanning", Deps, &["sca_vulnerable_dependency"]), d("Transitive dependency vulnerability scanning", Deps, &["sca_vulnerable_dependency"]),
@@ -480,7 +491,7 @@ pub static SECTIONS: &[Section] = &[
     ]},
     Section { number: 33, name: "Final Security Validation", items: &[
         sig("All unit tests pass", S::UnitTests), sig("All integration tests pass", S::IntegrationTests), sig("All E2E tests pass", S::E2eTests), sig("Regression suite passes", S::UnitTests),
-        d("SAST passes", Any, INJECTION_SINKS), p("DAST passes", HEADERS), d("Dependency scan passes", Deps, &["sca_vulnerable_dependency"]), sig("Fuzz tests pass", S::Fuzzing),
+        d("SAST passes", Any, INJECTION_SINKS), p("DAST passes", DAST_GATE), d("Dependency scan passes", Deps, &["sca_vulnerable_dependency"]), sig("Fuzz tests pass", S::Fuzzing),
         sig("Property/invariant tests pass", S::Invariants), d("Business-logic tests pass", Contracts, ORACLE), d("Authorization matrix passes", Any, ALL_AUTHZ_CONTRACT),
         d("Race-condition tests pass", Any, &["gen_non_atomic_multi_write"]), d("Data-integrity tests pass", Any, CONSERVATION), d("Financial/value-movement tests pass", Any, REENTRANCY),
         d("Smart-contract security tests pass", Contracts, ALL_AUTHZ_CONTRACT), sig("Load/stress tests pass", S::LoadTests), sig("Failure/chaos tests pass", S::ChaosTests),
