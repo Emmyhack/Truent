@@ -21,6 +21,7 @@
 
 pub mod agent_config;
 pub mod agent_exec;
+pub mod agent_tools;
 pub mod ci_workflows;
 pub mod code_patterns;
 pub mod containers;
@@ -181,6 +182,7 @@ pub fn run_all_detectors(source: &str, file_path: &str) -> Vec<Finding> {
             // names the source the value came from.
             findings.extend(taint::detect(source, file_path, kind));
             findings.extend(agent_exec::detect(source, file_path, kind));
+            findings.extend(agent_tools::detect(source, file_path, kind));
             findings.extend(prompt_injection::detect(source, file_path, kind));
             findings.extend(code_patterns::detect(source, file_path, kind));
             findings.extend(webconfig::detect(source, file_path, kind));
