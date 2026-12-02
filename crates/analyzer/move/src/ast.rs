@@ -279,7 +279,7 @@ impl MoveFile {
 pub fn parse(source: &str) -> Option<MoveFile> {
     let mut parser = Parser::new();
     parser
-        .set_language(crate::tree_sitter_grammar::language())
+        .set_language(&crate::tree_sitter_grammar::language())
         .expect("the vendored grammar must load - this is a static, compiled-in constant");
     let tree = parser.parse(source, None)?;
     let root = tree.root_node();
@@ -702,7 +702,11 @@ fn read_body(block: Node<'_>, source: &str) -> Body {
     // statement item.
     let count = block.named_child_count();
     if count > 0 {
-        if let Some(last) = block.named_child(count - 1) {
+        // Counts are u32 inside tree-sitter, so this conversion cannot fail.
+        if let Some(last) = u32::try_from(count - 1)
+            .ok()
+            .and_then(|i| block.named_child(i))
+        {
             if !matches!(
                 last.kind(),
                 "block_item" | "use_declaration" | "line_comment" | "block_comment" | "newline"
