@@ -610,6 +610,10 @@ truent scan ./programs --chain solana --seed 12345
 # Results will be identical on the same code with the same seed
 ```
 
+A seed is reproducible within a Truent release. An upgrade of the random
+number library can change which inputs a given seed generates, so re-record
+pinned seeds when you upgrade Truent (the changelog says when this happens).
+
 ---
 
 ## GitHub Actions

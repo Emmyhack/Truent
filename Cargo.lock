@@ -4384,7 +4384,7 @@ dependencies = [
 name = "truent-dynamic-core"
 version = "0.7.0"
 dependencies = [
- "rand 0.8.6",
+ "rand 0.9.5",
  "serde",
  "thiserror 1.0.69",
 ]
@@ -4395,7 +4395,7 @@ version = "0.7.0"
 dependencies = [
  "anyhow",
  "hex",
- "rand 0.8.6",
+ "rand 0.9.5",
  "revm",
  "serde",
  "serde_json",
@@ -4412,7 +4412,7 @@ name = "truent-dynamic-solana"
 version = "0.7.0"
 dependencies = [
  "bs58",
- "rand 0.8.6",
+ "rand 0.9.5",
  "serde",
  "serde_json",
  "sha2 0.10.9",
