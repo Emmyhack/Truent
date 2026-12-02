@@ -47,6 +47,24 @@ jobs:
       - name: Run clippy strict
         run: cargo clippy --all --all-targets --all-features -- -D warnings -D clippy::all
         
+  # Minimum supported Rust version. Keep the toolchain below equal to
+  # `rust-version` in Cargo.toml. `cargo +<version>` is required because
+  # rust-toolchain.toml pins `stable`, which would otherwise win.
+  msrv:
+    name: MSRV (Rust 1.91)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: 1.91.0
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Check the workspace on the minimum supported Rust
+        run: cargo +1.91.0 check --workspace --all-targets --all-features
+
   # Security audit
   audit:
     name: Security Audit
