@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useSyncExternalStore } from 'react'
 import { THEME_STORAGE_KEY } from './constants'
 
 export type Theme = 'light' | 'dark'
@@ -24,34 +24,42 @@ function apply(theme: Theme) {
   else cls.remove('dark')
 }
 
+/**
+ * The theme lives in the `dark` class on <html>: the init script sets it
+ * before first paint, and `apply` changes it. React reads it from there
+ * rather than keeping a copy, re-rendering whenever the class changes.
+ *
+ * While subscribed, this also follows the OS preference until the user
+ * chooses explicitly.
+ */
+function subscribe(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)')
+  const onOsChange = (e: MediaQueryListEvent) => {
+    let saved: string | null = null
+    try { saved = localStorage.getItem(THEME_STORAGE_KEY) } catch { /* private mode */ }
+    if (!saved) apply(e.matches ? 'dark' : 'light')
+  }
+  media.addEventListener('change', onOsChange)
+
+  return () => {
+    observer.disconnect()
+    media.removeEventListener('change', onOsChange)
+  }
+}
+
+// The server cannot know the theme. Rendering 'light' there, and during
+// hydration, keeps server and client markup identical; React then re-renders
+// with the real value.
+const serverTheme = (): Theme => 'light'
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // The init script has already set the class; mirror it into state after
-  // mount so server and client markup agree.
-  const [theme, setThemeState] = useState<Theme>('light')
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- must run after hydration: the server cannot know the theme, so reading it during render would mismatch
-    setThemeState(readCurrent())
-  }, [])
-
-  // Follow the OS while the user has not chosen explicitly.
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = (e: MediaQueryListEvent) => {
-      let saved: string | null = null
-      try { saved = localStorage.getItem(THEME_STORAGE_KEY) } catch { /* private mode */ }
-      if (saved) return
-      const next: Theme = e.matches ? 'dark' : 'light'
-      apply(next)
-      setThemeState(next)
-    }
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
+  const theme = useSyncExternalStore(subscribe, readCurrent, serverTheme)
 
   const setTheme = useCallback((next: Theme) => {
     apply(next)
-    setThemeState(next)
     try { localStorage.setItem(THEME_STORAGE_KEY, next) } catch { /* private mode */ }
   }, [])
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { AppShell } from '@/components/layout/AppShell'
@@ -10,14 +10,18 @@ import { Copy, Eye, EyeOff, Check, AlertCircle } from 'lucide-react'
 
 export default function SettingsPage() {
   const { data: session } = useSession()
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
+  const [fullName, setFullName] = useState(session?.user?.name || '')
+  const [email, setEmail] = useState(session?.user?.email || '')
   const [apiKey, setApiKey] = useState('')
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- seeds editable fields from the session once it loads asynchronously
+  // Seed the editable fields from the session whenever it changes (it loads
+  // asynchronously). Adjusting state during render, rather than in an effect,
+  // avoids an extra render with stale values.
+  const [seededFrom, setSeededFrom] = useState(session)
+  if (session !== seededFrom) {
+    setSeededFrom(session)
     setFullName(session?.user?.name || '')
     setEmail(session?.user?.email || '')
-  }, [session])
+  }
   const [showApiKey, setShowApiKey] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [copiedApiKey, setCopiedApiKey] = useState(false)
