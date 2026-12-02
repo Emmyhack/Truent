@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkoutAction, isUniqueConstraintError, scanListLimit, scanRateLimited } from '../lib/api-policy.ts'
+import { checkoutAction, isCheckoutFulfilmentEvent, isUniqueConstraintError, scanListLimit, scanRateLimited } from '../lib/api-policy.ts'
 import { spendFirstAvailable } from '../lib/credit-spend.ts'
 
 test('scan list limits are finite integers clamped to the API bounds', () => {
@@ -58,4 +58,17 @@ test('credit spending retries the next candidate after losing a race', async () 
 test('credit spending returns null when every conditional update loses', async () => {
   const spent = await spendFirstAvailable([{ id: 'a' }, { id: 'b' }], async () => false)
   assert.equal(spent, null)
+})
+
+test('delayed payments are fulfilled when Stripe confirms them, never before', () => {
+  // A bank-debit checkout completes unpaid: nothing is granted yet.
+  const pending = { id: 'cs_1', metadata: { userId: 'u', kind: 'credits', productId: 'scan_pack_25' }, payment_status: 'unpaid' }
+  assert.ok(isCheckoutFulfilmentEvent({ type: 'checkout.session.completed' }))
+  assert.equal(checkoutAction(pending), null)
+  // When the money arrives Stripe sends async_payment_succeeded with the
+  // session now paid; that event must also reach fulfilment.
+  assert.ok(isCheckoutFulfilmentEvent({ type: 'checkout.session.async_payment_succeeded' }))
+  assert.deepEqual(checkoutAction({ ...pending, payment_status: 'paid' }), { kind: 'credits', userId: 'u', productId: 'scan_pack_25' })
+  // A failed delayed payment never grants anything.
+  assert.ok(!isCheckoutFulfilmentEvent({ type: 'checkout.session.async_payment_failed' }))
 })
