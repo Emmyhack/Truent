@@ -51,7 +51,7 @@ Download `truent-v0.6.0-x86_64-pc-windows-msvc.zip` and `SHA256SUMS` from the re
 
 ### 2. Install from Source
 
-Requires Rust 1.75.0 or newer. Install from [https://rustup.rs/](https://rustup.rs/).
+Requires Rust 1.91.0 or newer. Install from [https://rustup.rs/](https://rustup.rs/).
 
 ```bash
 git clone https://github.com/Emmyhack/Truent.git

@@ -37,6 +37,27 @@ export type CheckoutAction =
   | { kind: 'credits'; userId: string; productId: string }
 
 /**
+ * Stripe events that may fulfil a checkout. `completed` covers instant
+ * payments such as cards. A delayed method (a bank debit, say) can complete
+ * checkout while still unpaid; Stripe then sends `async_payment_succeeded`
+ * once the money arrives. Both go through `checkoutAction`, which only grants
+ * a paid session, and every grant is an idempotent upsert.
+ */
+const CHECKOUT_FULFILMENT_EVENTS = [
+  'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
+] as const
+
+type CheckoutFulfilmentEventType = (typeof CHECKOUT_FULFILMENT_EVENTS)[number]
+
+/** True for the events above, narrowing a Stripe event union to them. */
+export function isCheckoutFulfilmentEvent<E extends { type: string }>(
+  event: E,
+): event is Extract<E, { type: CheckoutFulfilmentEventType }> {
+  return (CHECKOUT_FULFILMENT_EVENTS as readonly string[]).includes(event.type)
+}
+
+/**
  * Turn an untrusted Stripe checkout payload into the one fulfillment action
  * it requests. Product/plan allow-list checks remain in the route.
  */

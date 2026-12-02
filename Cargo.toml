@@ -31,7 +31,7 @@ resolver = "2"
 [workspace.package]
 version = "0.7.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.91"
 authors = ["Truent Contributors"]
 license = "MIT"
 homepage = "https://github.com/Emmyhack/Truent"
@@ -66,7 +66,7 @@ truent-skills = { path = "crates/skills", version = "0.7.0" }
 
 # Core dependencies
 anyhow = "1.0"
-thiserror = "1.0"
+thiserror = "2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
@@ -116,7 +116,7 @@ solana-sdk = "1"
 
 # CLI
 clap = { version = "4.4", features = ["derive", "cargo"] }
-colored = "2.0"
+colored = "3"
 
 # Testing & fuzzing
 proptest = "1.4"

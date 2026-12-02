@@ -1,5 +1,16 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+
+function subscribeReducedMotion(onChange: () => void): () => void {
+  const media = window.matchMedia(REDUCED_MOTION)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches
+// matchMedia is browser-only; the server renders the animated path's 0.
+const serverReducedMotion = () => false
 
 interface AnimatedCounterProps {
   value: number
@@ -18,6 +29,9 @@ export function AnimatedCounter({
   className,
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0)
+  // Counting up is decorative; with reduced motion the figure is simply shown.
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, serverReducedMotion)
+  const shown = reducedMotion ? value : count
   const ref = useRef<HTMLSpanElement>(null)
   const started = useRef(false)
 
@@ -25,13 +39,7 @@ export function AnimatedCounter({
     const el = ref.current
     if (!el) return
 
-    // Counting up is decorative; honour a reduced-motion preference by simply
-    // presenting the figure.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- matchMedia exists only in the browser, so this cannot be decided during the server render
-      setCount(value)
-      return
-    }
+    if (reducedMotion) return
 
     const run = () => {
       if (started.current) return
@@ -74,11 +82,11 @@ export function AnimatedCounter({
       observer.disconnect()
       window.clearTimeout(settle)
     }
-  }, [value, duration, decimals])
+  }, [value, duration, decimals, reducedMotion])
 
   return (
     <span ref={ref} className={className}>
-      {count.toLocaleString(undefined, {
+      {shown.toLocaleString(undefined, {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
       })}
