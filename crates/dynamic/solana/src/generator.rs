@@ -59,7 +59,7 @@ pub fn encode_ix_data<R: Rng>(rng: &mut R, spec: &InstructionSpec, pool: &Accoun
             ArgKind::U64 => data.extend_from_slice(&random_u64(rng).to_le_bytes()),
             ArgKind::U128 => data.extend_from_slice(&random_u128(rng).to_le_bytes()),
             ArgKind::I64 => data.extend_from_slice(&(random_u64(rng) as i64).to_le_bytes()),
-            ArgKind::Bool => data.push(rng.gen_range(0..2)),
+            ArgKind::Bool => data.push(rng.random_range(0..2)),
             ArgKind::Pubkey => data.extend_from_slice(&pick_pubkey(rng, pool)),
         }
     }
@@ -69,20 +69,20 @@ pub fn encode_ix_data<R: Rng>(rng: &mut R, spec: &InstructionSpec, pool: &Accoun
 /// Edge-value-biased `u64` — boundary values (0, 1, u64::MAX) find far more
 /// arithmetic bugs than uniform sampling.
 fn random_u64<R: Rng>(rng: &mut R) -> u64 {
-    match rng.gen_range(0..8u8) {
+    match rng.random_range(0..8u8) {
         0 => 0,
         1 => 1,
         2 => u64::MAX,
         3 => 1 << 63,
-        4..=5 => rng.gen::<u32>() as u64, // small, the common case
-        _ => rng.gen(),
+        4..=5 => rng.random::<u32>() as u64, // small, the common case
+        _ => rng.random(),
     }
 }
 
 /// Edge-biased `u128`, same rationale as [`random_u64`]: saturating and
 /// overflow boundaries are where the bugs are.
 fn random_u128<R: Rng>(rng: &mut R) -> u128 {
-    match rng.gen_range(0..8u8) {
+    match rng.random_range(0..8u8) {
         0 => 0,
         1 => 1,
         2 => u128::MAX,
@@ -103,7 +103,7 @@ fn pick_pubkey<R: Rng>(rng: &mut R, pool: &AccountPool) -> Pubkey {
         rng.fill(&mut p);
         return p;
     }
-    choices[rng.gen_range(0..choices.len())]
+    choices[rng.random_range(0..choices.len())]
 }
 
 /// Build the `AccountMeta` for `role` at a known pubkey.
@@ -130,7 +130,7 @@ fn pick<R: Rng>(rng: &mut R, xs: &[Pubkey]) -> Pubkey {
         rng.fill(&mut p);
         p
     } else {
-        xs[rng.gen_range(0..xs.len())]
+        xs[rng.random_range(0..xs.len())]
     }
 }
 

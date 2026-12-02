@@ -153,7 +153,7 @@ where
 
 fn gen_index(rng: &mut SmallRng, n: usize) -> usize {
     use rand::Rng;
-    rng.gen_range(0..n)
+    rng.random_range(0..n)
 }
 
 /// Render a violation as a human-readable proof-of-concept.

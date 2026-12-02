@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Fuzzing seeds replay different inputs.** `rand` 0.8 → 0.9 changed how
+  random values are drawn, so `truent fuzz --dynamic --seed N` (EVM and
+  Solana) generates different call sequences than in 0.7.0 for the same `N`.
+  Runs stay deterministic for a given seed and release, and bug detection is
+  unaffected, but a seed pinned to reproduce a specific counterexample on
+  0.7.0 needs to be re-recorded.
+
 ## [0.7.0] - 2026-12-01 — AI-agent security
 
 ### Added

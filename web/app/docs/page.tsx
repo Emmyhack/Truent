@@ -238,7 +238,7 @@ function GettingStarted() {
       <H3>Rust CLI (recommended)</H3>
       <Cmd>cargo install truent-cli --locked</Cmd>
       <p className="m-0 mt-2.5 text-[12px] text-sec">
-        Requires Rust 1.75 or later — install it at{' '}
+        Requires Rust 1.91 or later — install it at{' '}
         <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer" className="text-acc-text">rustup.rs</a>.
       </p>
       <H3>npm wrapper</H3>

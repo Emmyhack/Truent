@@ -1,4 +1,6 @@
-import type { Config } from 'tailwindcss'
+// @ts-check
+// An explicit ES module (.mjs), so Node loads it without guessing the module
+// type. Types come from JSDoc; `// @ts-check` keeps editor checking.
 import typography from '@tailwindcss/typography'
 
 /**
@@ -6,14 +8,18 @@ import typography from '@tailwindcss/typography'
  * runtime. Tailwind 4 applies opacity modifiers (`bg-acc/15`, `text-sec/70`)
  * to a `var()` colour itself, via `color-mix()`, so each token is just the
  * variable.
+ *
+ * @param {Record<string, string>} map
+ * @returns {Record<string, string>}
  */
-function token(map: Record<string, string>): Record<string, string> {
+function token(map) {
   return Object.fromEntries(
     Object.entries(map).map(([name, variable]) => [name, `var(--${variable})`])
   )
 }
 
-const config: Config = {
+/** @type {import('tailwindcss').Config} */
+const config = {
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
