@@ -50,12 +50,12 @@ pub fn generate_random_sequence<R: Rng>(
     }
     let mut calls = Vec::with_capacity(depth);
     for _ in 0..depth {
-        let function = mutators[rng.gen_range(0..mutators.len())].clone();
+        let function = mutators[rng.random_range(0..mutators.len())].clone();
         let args = random_args(rng, &function.inputs, actors);
         let calldata = encode_call(&function, &args);
-        let caller = actors[rng.gen_range(0..actors.len())];
-        let value = if function.payable && rng.gen_bool(0.3) {
-            rng.gen_range(0..=1_000_000u128)
+        let caller = actors[rng.random_range(0..actors.len())];
+        let value = if function.payable && rng.random_bool(0.3) {
+            rng.random_range(0..=1_000_000u128)
         } else {
             0
         };

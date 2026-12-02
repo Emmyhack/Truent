@@ -55,7 +55,7 @@ fn random_word<R: Rng>(rng: &mut R, kind: ParamKind, actors: &[[u8; 20]]) -> [u8
     match kind {
         ParamKind::Bool => {
             let mut word = [0u8; 32];
-            word[31] = rng.gen_range(0..2);
+            word[31] = rng.random_range(0..2);
             word
         }
         ParamKind::Address => {
@@ -71,7 +71,7 @@ fn random_word<R: Rng>(rng: &mut R, kind: ParamKind, actors: &[[u8; 20]]) -> [u8
                 // somewhere it never checks). Real invariant fuzzers
                 // (Echidna, Foundry) close the address universe the same
                 // way by default for this reason.
-                let addr = actors[rng.gen_range(0..actors.len())];
+                let addr = actors[rng.random_range(0..actors.len())];
                 word[12..32].copy_from_slice(&addr);
             } else {
                 rng.fill(&mut word[12..32]);
@@ -88,7 +88,7 @@ fn random_word<R: Rng>(rng: &mut R, kind: ParamKind, actors: &[[u8; 20]]) -> [u8
 }
 
 fn random_uint256<R: Rng>(rng: &mut R) -> [u8; 32] {
-    let roll: u8 = rng.gen_range(0..10);
+    let roll: u8 = rng.random_range(0..10);
     match roll {
         0 => [0u8; 32], // zero
         1 => {
@@ -105,7 +105,7 @@ fn random_uint256<R: Rng>(rng: &mut R) -> [u8; 32] {
         4..=6 => {
             // small value, the common case for amounts/counters
             let mut w = [0u8; 32];
-            w[28..32].copy_from_slice(&rng.gen::<u32>().to_be_bytes());
+            w[28..32].copy_from_slice(&rng.random::<u32>().to_be_bytes());
             w
         }
         _ => {
