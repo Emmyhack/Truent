@@ -103,8 +103,8 @@ hex = "0.4"
 
 # Code analysis
 petgraph = { version = "0.8", features = ["serde-1"] }
-tree-sitter = "0.20"
-tree-sitter-solidity = "1.2"
+tree-sitter = "0.27"
+tree-sitter-language = "0.1"
 cc = "1.0"
 
 # Terminal UI

@@ -26,6 +26,7 @@ truent-utils.workspace = true
 regex.workspace = true
 lazy_static.workspace = true
 tree-sitter.workspace = true
+tree-sitter-language.workspace = true
 
 [build-dependencies]
 cc.workspace = true
