@@ -4251,7 +4251,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "syn 2.0.117",
+ "syn 3.0.10",
  "tempfile",
  "thiserror",
  "tracing",
@@ -4271,7 +4271,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "syn 2.0.117",
+ "syn 3.0.10",
  "tempfile",
  "thiserror",
  "tracing",
@@ -4436,7 +4436,7 @@ dependencies = [
  "quote",
  "serde",
  "serde_json",
- "syn 2.0.117",
+ "syn 3.0.10",
  "thiserror",
  "tracing",
  "truent-analyzer-solana",
@@ -4541,7 +4541,7 @@ version = "0.7.0"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.117",
+ "syn 3.0.10",
 ]
 
 [[package]]
