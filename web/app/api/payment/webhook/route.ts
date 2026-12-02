@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import prisma from '@/lib/prisma'
 import { isPlanId, isProductId, PRODUCTS } from '@/lib/plans'
-import { checkoutAction } from '@/lib/api-policy'
+import { checkoutAction, isCheckoutFulfilmentEvent } from '@/lib/api-policy'
 
 export const runtime = 'nodejs'
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
-  if (event.type === 'checkout.session.completed') {
+  if (isCheckoutFulfilmentEvent(event)) {
     const checkout = event.data.object
     const action = checkoutAction(checkout)
 
