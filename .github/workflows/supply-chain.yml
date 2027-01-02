@@ -100,7 +100,7 @@ jobs:
         run: ./target/release/truent symbolic examples/foundry --format json --out symbolic.json || true
       - name: Scan with SARIF for code scanning
         run: ./target/release/truent scan . --chain auto --sarif truent.sarif --output json > /dev/null || true
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v3
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v3
         if: always()
         with:
           sarif_file: truent.sarif
